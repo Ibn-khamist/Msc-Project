@@ -1,0 +1,450 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}{{ mda.name }} | Zamfara OPEN BUDGET AND MTEF{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+    {% include 'core/_workspace_sidebar.html' %}
+
+    <main class="main-content">
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle" type="button"
+                    aria-label="Open navigation">&#9776;</button>
+            <div>
+                <h2>Individual MDA Budget</h2>
+                <p>Detailed institutional budget allocation and classification</p>
+            </div>
+            <div class="topbar-right">
+                <span class="status-dot"></span>
+                <span>Live database</span>
+            </div>
+        </header>
+
+        <div class="breadcrumb">
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <span></span>
+            <a href="{% url 'dashboard' %}#mda-budget-section">MDA Budgets</a>
+            <span></span>
+            <strong>{{ mda.name }}</strong>
+        </div>
+
+        <section class="welcome-section mda-welcome">
+            <div>
+                <span class="eyebrow">INSTITUTIONAL BUDGET PROFILE</span>
+                <h1>{{ mda.name }}</h1>
+                <p>
+                    MDA Code: <strong>{{ mda.code }}</strong>
+                     Fiscal Year:
+                    <strong>{% if selected_year %}{{ selected_year.year }}{% else %}Not selected{% endif %}</strong>
+                </p>
+            </div>
+
+            <form method="GET" class="year-filter">
+                <label for="yearSelect">Fiscal year</label>
+                <select name="year" id="yearSelect" onchange="this.form.submit()">
+                    {% for year in year_options %}
+                        <option value="{{ year.year }}"
+                            {% if selected_year and selected_year.year == year.year %}selected{% endif %}>
+                            {{ year.year }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </form>
+        </section>
+
+        {% if budget_record_count == 0 %}
+            <div class="notice notice-warning">
+                No approved budget records were found for this MDA in the selected fiscal year.
+                The MDA remains in the official directory, but its budget cannot be inferred
+                from missing records.
+            </div>
+        {% endif %}
+
+        <section class="stats-grid">
+            <article class="stat-card">
+                <div class="stat-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="6" width="18" height="13" rx="2"/>
+            <path d="M3 10h18M7 15h3"/>
+            <circle cx="16" cy="14" r="2"/>
+        </svg></div>
+                <span>Total Approved Expenditure</span>
+                <h2>{{ total_expenditure|floatformat:2|intcomma }}</h2>
+                <small>Personnel, overhead and capital</small>
+            </article>
+            <article class="stat-card">
+                <div class="stat-icon green"><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 17l6-6 4 4 8-9"/>
+            <path d="M14 6h7v7"/>
+        </svg></div>
+                <span>Total Budget Receipts</span>
+                <h2>{{ total_receipts|floatformat:2|intcomma }}</h2>
+                <small>Revenue and capital receipts</small>
+            </article>
+            <article class="stat-card">
+                <div class="stat-icon purple"><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 3h8l5 5v13H6z"/>
+            <path d="M14 3v6h5M9 13h7M9 17h7"/>
+        </svg></div>
+                <span>Budget Lines</span>
+                <h2>{{ budget_record_count }}</h2>
+                <small>Imported financial records</small>
+            </article>
+            <article class="stat-card">
+                <div class="stat-icon orange"><svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M8 16l8-8"/>
+            <circle cx="8.5" cy="8.5" r="1"/>
+            <circle cx="15.5" cy="15.5" r="1"/>
+        </svg></div>
+                <span>Share of State Expenditure</span>
+                <h2>{{ budget_share|floatformat:2|intcomma }}%</h2>
+                <small>Share of approved state expenditure</small>
+            </article>
+        </section>
+
+        <section class="stats-grid secondary-stats">
+            <div class="mini-stat">
+                <span>Personnel</span>
+                <strong>{{ category_totals.PERSONNEL|floatformat:2|intcomma }}</strong>
+            </div>
+            <div class="mini-stat">
+                <span>Overhead</span>
+                <strong>{{ category_totals.OVERHEAD|floatformat:2|intcomma }}</strong>
+            </div>
+            <div class="mini-stat">
+                <span>Capital Expenditure</span>
+                <strong>{{ category_totals.CAPITAL_EXPENDITURE|floatformat:2|intcomma }}</strong>
+            </div>
+            <div class="mini-stat">
+                <span>Recurrent Revenue</span>
+                <strong>{{ category_totals.REVENUE|floatformat:2|intcomma }}</strong>
+            </div>
+        </section>
+
+        <section class="content-grid analytics-grid">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Expenditure Composition</h3>
+                        <p>Allocation across expenditure categories</p>
+                    </div>
+                    <span class="live-label">MDA ANALYSIS</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="mdaExpenditureChart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Receipts Composition</h3>
+                        <p>Recurrent revenue and capital receipts</p>
+                    </div>
+                </div>
+                <div class="chart-container chart-small">
+                    <canvas id="mdaReceiptsChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-grid">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Programme Breakdown</h3>
+                        <p>Approved amount grouped by programme</p>
+                    </div>
+                </div>
+                <div class="table-responsive compact-table">
+                    <table class="budget-table">
+                        <thead>
+                            <tr>
+                                <th>Programme Code</th>
+                                <th>Programme Name</th>
+                                <th>Total Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in programme_breakdown %}
+                                <tr>
+                                    <td class="code-cell">{{ item.programme__code }}</td>
+                                    <td>{{ item.programme__name }}</td>
+                                    <td class="amount-cell">{{ item.total|floatformat:2|intcomma }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="3" class="empty-table">
+                                        No programme allocations available.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Funding Sources</h3>
+                        <p>Approved allocations by funding source</p>
+                    </div>
+                </div>
+                <div class="table-responsive compact-table">
+                    <table class="budget-table">
+                        <thead>
+                            <tr>
+                                <th>Funding Code</th>
+                                <th>Funding Source</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in funding_breakdown %}
+                                <tr>
+                                    <td class="code-cell">{{ item.funding_source__code }}</td>
+                                    <td>{{ item.funding_source__name }}</td>
+                                    <td class="amount-cell">{{ item.total|floatformat:2|intcomma }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="3" class="empty-table">
+                                        No funding allocations available.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel mda-table-panel">
+            <div class="panel-heading">
+                <div>
+                    <h3>Detailed Budget Lines</h3>
+                    <p>Economic classifications, programmes and funding allocation records</p>
+                </div>
+                <span class="live-label">APPROVED BUDGET</span>
+            </div>
+
+            <form method="GET" class="filter-toolbar">
+                {% if selected_year %}
+                    <input type="hidden" name="year" value="{{ selected_year.year }}">
+                {% endif %}
+
+                <div class="filter-search">
+                    <label for="economicCodeSearch">Economic code</label>
+                    <input type="search" id="economicCodeSearch" name="code"
+                           value="{{ economic_code_query }}"
+                           placeholder="Search economic code...">
+                </div>
+
+                <div class="filter-status">
+                    <label for="categoryFilter">Budget category</label>
+                    <select name="category" id="categoryFilter">
+                        <option value="">All categories</option>
+                        {% for code, label in category_labels.items %}
+                            <option value="{{ code }}"
+                                {% if category_filter == code %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button class="filter-button" type="submit">Apply filters</button>
+                <a class="reset-button"
+                   href="{% url 'mda_detail' mda.id %}?year={% if selected_year %}{{ selected_year.year }}{% endif %}">
+                    Reset
+                </a>
+            </form>
+
+            <div class="table-summary">
+                Showing {{ page_obj.start_index }}{{ page_obj.end_index }}
+                of {{ page_obj.paginator.count }} matching budget records
+            </div>
+
+            <div class="table-responsive">
+                <table class="budget-table">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Economic Code</th>
+                            <th>Economic Description</th>
+                            <th>Programme</th>
+                            <th>Funding Source</th>
+                            <th>Budget Description</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in detail_records %}
+                            <tr>
+                                <td>
+                                    <span class="category-tag">{{ record.get_record_category_display }}</span>
+                                </td>
+                                <td class="code-cell">
+                                    {% if record.economic_code %}
+                                        {{ record.economic_code.code }}
+                                    {% else %}{% endif %}
+                                </td>
+                                <td>
+                                    {% if record.economic_code %}
+                                        {{ record.economic_code.name }}
+                                    {% else %}{% endif %}
+                                </td>
+                                <td>
+                                    {% if record.programme %}
+                                        {{ record.programme.code }}  {{ record.programme.name }}
+                                    {% else %}{% endif %}
+                                </td>
+                                <td>
+                                    {% if record.funding_source %}
+                                        {{ record.funding_source.code }}  {{ record.funding_source.name }}
+                                    {% else %}{% endif %}
+                                </td>
+                                <td class="description-cell">
+                                    {{ record.description|default:"" }}
+                                </td>
+                                <td class="amount-cell">{{ record.amount|floatformat:2|intcomma }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="7" class="empty-table">
+                                    No budget records match the selected filters.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if page_obj.has_other_pages %}
+                <nav class="pagination" aria-label="Budget record pages">
+                    <div>
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </div>
+                    <div class="pagination-actions">
+                        {% if page_obj.has_previous %}
+                            <a href="?year={{ selected_year.year }}&code={{ economic_code_query|urlencode }}&category={{ category_filter }}&page={{ page_obj.previous_page_number }}">Previous</a>
+                        {% endif %}
+                        {% if page_obj.has_next %}
+                            <a href="?year={{ selected_year.year }}&code={{ economic_code_query|urlencode }}&category={{ category_filter }}&page={{ page_obj.next_page_number }}">Next</a>
+                        {% endif %}
+                    </div>
+                </nav>
+            {% endif %}
+        </section>
+
+        <div class="back-row">
+            <a class="filter-button" href="{% url 'dashboard' %}?year={% if selected_year %}{{ selected_year.year }}{% endif %}#mda-budget-section">
+                 Back to statewide MDA budget
+            </a>
+        </div>
+
+        <footer class="footer">
+            Zamfara State Open Budget & MTEF Data Warehouse
+            <span>Individual MDA budget profile</span>
+        </footer>
+    </main>
+</div>
+
+{{ mda_charts|json_script:"mda-chart-data" }}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const toggle = document.getElementById("menuToggle");
+    const sidebar = document.getElementById("sidebar");
+    if (toggle && sidebar) {
+        toggle.addEventListener("click", function () {
+            sidebar.classList.toggle("sidebar-open");
+        });
+        document.addEventListener("click", function (event) {
+            if (window.innerWidth <= 850 && !sidebar.contains(event.target) && !toggle.contains(event.target)) {
+                sidebar.classList.remove("sidebar-open");
+            }
+        });
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") sidebar.classList.remove("sidebar-open");
+        });
+    }
+    const chartNode = document.getElementById("mda-chart-data");
+    if (!chartNode || !window.Chart) return;
+
+    const data = JSON.parse(chartNode.textContent);
+    const naira = value => "" + Number(value).toLocaleString(
+        "en-NG",
+        { maximumFractionDigits: 0 }
+    );
+
+    const legend = {
+        position: "bottom",
+        labels: {
+            usePointStyle: true,
+            padding: 17,
+            font: { family: "DM Sans", size: 11 }
+        }
+    };
+
+    const expenditureCanvas = document.getElementById("mdaExpenditureChart");
+    if (expenditureCanvas) {
+        new Chart(expenditureCanvas, {
+            type: "doughnut",
+            data: {
+                labels: data.expenditure_labels,
+                datasets: [{
+                    data: data.expenditure_values.map(Number),
+                    backgroundColor: ["#3157c8", "#17a477", "#e3a13b"],
+                    borderWidth: 0,
+                    hoverOffset: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "64%",
+                plugins: {
+                    legend: legend,
+                    tooltip: {
+                        callbacks: {
+                            label: context => context.label + ": " + naira(context.raw)
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    const receiptsCanvas = document.getElementById("mdaReceiptsChart");
+    if (receiptsCanvas) {
+        new Chart(receiptsCanvas, {
+            type: "pie",
+            data: {
+                labels: data.receipt_labels,
+                datasets: [{
+                    data: data.receipt_values.map(Number),
+                    backgroundColor: ["#3157c8", "#e3a13b"],
+                    borderWidth: 0,
+                    hoverOffset: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: legend,
+                    tooltip: {
+                        callbacks: {
+                            label: context => context.label + ": " + naira(context.raw)
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

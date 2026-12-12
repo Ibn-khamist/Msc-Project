@@ -1,0 +1,79 @@
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon">Z</div>
+        <div><strong>ZAMFARA OPEN BUDGET AND MTEF</strong><small>DATA WAREHOUSE</small></div>
+    </div>
+
+    <div class="sidebar-label">MAIN WORKSPACE</div>
+    <a href="{% url 'dashboard' %}" class="nav-link{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}">
+        <span class="nav-icon">▦</span> Dashboard
+    </a>
+<a href="{% url 'mtef:dashboard' %}"
+   class="nav-link{% if request.resolver_match.namespace == 'mtef' %} active{% endif %}">
+    <span class="nav-icon">?</span> MTEF Planning
+</a>
+    <a href="{% url 'dashboard' %}#mda-budget-section" class="nav-link">
+        <span class="nav-icon">▤</span> MDA Budget Overview
+    </a>
+
+    {% if can_view_import_batches %}
+    <a href="{% url 'import_batch_list' %}" class="nav-link{% if request.resolver_match.url_name == 'import_batch_list' or request.resolver_match.url_name == 'import_batch_detail' %} active{% endif %}">
+        <span class="nav-icon">⇧</span> Data Imports
+    </a>
+    {% if can_manage_imports %}<a href="{% url 'budget_upload' %}" class="nav-link{% if request.resolver_match.url_name == 'budget_upload' %} active{% endif %}"><span class="nav-icon">＋</span> Upload New Budget</a>{% endif %}
+    {% endif %}
+    {% if can_view_financial_records %}
+    <a href="{% url 'financial_record_list' %}" class="nav-link{% if request.resolver_match.url_name == 'financial_record_list' %} active{% endif %}">
+        <span class="nav-icon">▣</span> Financial Records
+    </a>
+    <a href="{% url 'mda_directory' %}" class="nav-link{% if request.resolver_match.url_name == 'mda_directory' %} active{% endif %}">
+        <span class="nav-icon">▥</span> MDA Directory
+    </a>
+    <a href="{% url 'fiscal_year_list' %}" class="nav-link{% if request.resolver_match.url_name == 'fiscal_year_list' %} active{% endif %}">
+        <span class="nav-icon">▦</span> Fiscal Years
+    </a>
+    {% endif %}
+
+    {% if can_view_reports %}
+    <div class="sidebar-label">ANALYSIS</div>
+    <a href="{% url 'budget_report' %}" class="nav-link{% if request.resolver_match.url_name == 'budget_report' %} active{% endif %}">
+        <span class="nav-icon">⌁</span> Budget Reports
+    </a>
+    {% endif %}
+
+    {% if can_manage_publications %}
+    <div class="sidebar-label">GOVERNANCE</div>
+    <a href="{% url 'publication_list' %}" class="nav-link{% if request.resolver_match.url_name == 'publication_list' or request.resolver_match.url_name == 'publication_detail' %} active{% endif %}">
+        <span class="nav-icon">▤</span> Publications
+    </a>
+    {% endif %}
+    {% if can_view_audit_logs %}
+    <a href="{% url 'audit_log_list' %}" class="nav-link{% if request.resolver_match.url_name == 'audit_log_list' %} active{% endif %}">
+        <span class="nav-icon">◷</span> Audit & Activity
+    </a>
+    {% endif %}
+    {% if can_manage_users %}
+    <a href="{% url 'user_management' %}" class="nav-link{% if request.resolver_match.url_name == 'user_management' %} active{% endif %}">
+        <span class="nav-icon">♙</span> Users & Permissions
+    </a>
+    {% endif %}
+    {% if can_access_admin %}
+    <div class="sidebar-label">SYSTEM</div>
+    <a href="/admin/" class="nav-link"><span class="nav-icon">⚙</span> Django Administration</a>
+    {% endif %}
+
+    <a href="{% url 'public_publication_list' %}" class="nav-link">
+        <span class="nav-icon">◉</span> Public Budget Portal
+    </a>
+
+    <div class="sidebar-bottom">
+        <div class="user-info">
+            <div class="user-avatar">{{ request.user.username|first|upper }}</div>
+            <div><strong>{{ request.user.username }}</strong><small>{{ workspace_role|default:"Authenticated user" }}</small></div>
+        </div>
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="logout-button" type="submit">&#8617; Sign out</button>
+        </form>
+    </div>
+</aside>

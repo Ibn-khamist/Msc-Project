@@ -1,0 +1,229 @@
+
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}{{ publication.title }} | Public Budget Data{% endblock %}
+
+{% block content %}
+
+<div class="public-site">
+
+    <header class="public-header">
+        <a href="{% url 'public_publication_list' %}" class="public-brand">
+            <span class="public-brand-icon">Z</span>
+            <span>
+                <strong>ZAMFARA STATE</strong>
+                <small>PUBLIC BUDGET DATA PORTAL</small>
+            </span>
+        </a>
+
+        <a href="{% url 'public_publication_list' %}" class="public-header-label">
+            ALL PUBLICATIONS
+        </a>
+    </header>
+
+    <div class="public-portal-layout">
+        <aside class="public-sidebar">
+            <div class="public-sidebar-heading">BUDGET PORTAL</div>
+            <a href="{% url 'public_publication_list' %}" class="public-sidebar-link">&#9638; Approved Budgets</a>
+            <a href="{% url 'mtef:public_documents' %}" class="public-sidebar-link">&#9776; MTEF Documents</a>
+            {% if publication %}<a href="{% url 'public_publication_detail' publication.pk %}" class="public-sidebar-link active">&#128196; Current Dataset</a>{% endif %}
+            <div class="public-sidebar-note">Official fiscal information published for public access.</div>
+        </aside>
+        <main class="public-container">
+
+        <section class="public-hero">
+            <span class="public-eyebrow">
+                OFFICIALLY PUBLISHED BUDGET DATA
+            </span>
+
+            <h1>{{ publication.title }}</h1>
+
+            <p>
+                {{ publication.description|default:"Official approved budget dataset released for public access." }}
+            </p>
+        </section>
+
+        <section class="public-content">
+
+            <div class="public-section-heading">
+                <div>
+                    <h2>Dataset Overview</h2>
+                    <p>
+                        Fiscal Year {{ publication.fiscal_year.year }}
+                    </p>
+                </div>
+
+                <span class="public-count">Published Dataset</span>
+            </div>
+
+            <div class="public-overview">
+
+                <div class="public-overview-item">
+                    <span>Fiscal Year</span>
+                    <strong>{{ publication.fiscal_year.year }}</strong>
+                </div>
+
+                <div class="public-overview-item">
+                    <span>Total Records</span>
+                    <strong>{{ publication.record_count|intcomma }}</strong>
+                </div>
+
+                <div class="public-overview-item">
+                    <span>Combined Dataset Amount</span>
+                    <strong>
+                        &#8358;{{ publication.total_amount|floatformat:2|intcomma }}
+                    </strong>
+                </div>
+
+                <div class="public-overview-item">
+                    <span>Published Date</span>
+                    <strong>{{ publication.published_at|date:"d M Y" }}</strong>
+                </div>
+
+            </div>
+
+            <div class="report-note">
+                The combined dataset amount includes both expenditure and
+                receipts. It should not be interpreted as total budget
+                expenditure. This dataset represents annual budget records;
+                monthly and quarterly breakdowns are not available.
+            </div>
+
+            <div class="public-download-area">
+                <div>
+                    <strong>Download the complete dataset</strong>
+                    <p>CSV format, including all published budget records.</p>
+                </div>
+
+                <a
+                    href="{% url 'public_publication_download' publication.pk %}"
+                    class="public-download-button"
+                >
+                    Download CSV
+                </a>
+                {% for document in publication.documents.all %}
+                    {% if document.is_public %}
+                    <a href="{% url 'public_publication_document_view' publication.pk document.pk %}" class="public-download-button" target="_blank" rel="noopener">View {{ document.title }}</a>
+                    <a href="{% url 'public_publication_document_download' publication.pk document.pk %}" class="public-download-button">Download {{ document.title }}</a>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+        </section>
+
+        <section class="public-content">
+
+            <div class="public-section-heading">
+                <div>
+                    <h2>Budget Record Details</h2>
+                    <p>
+                        Showing {{ page_obj.start_index|intcomma }}–{{ page_obj.end_index|intcomma }}
+                        of {{ page_obj.paginator.count|intcomma }} records.
+                    </p>
+                </div>
+            </div>
+
+            <div class="public-table-wrapper">
+
+                <table class="public-table">
+
+                    <thead>
+                        <tr>
+                            <th>MDA</th>
+                            <th>Economic Code</th>
+                            <th>Economic Description</th>
+                            <th>Category</th>
+                            <th>Programme</th>
+                            <th>Funding Source</th>
+                            <th>Amount (NGN)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for record in page_obj %}
+
+                            <tr>
+                                <td>
+                                    <strong>
+                                        {{ record.mda.name|default:"Statewide" }}
+                                    </strong>
+                                    {% if record.mda %}
+                                        <small>{{ record.mda.code }}</small>
+                                    {% endif %}
+                                </td>
+
+                                <td>{{ record.economic_code.code|default:"—" }}</td>
+
+                                <td>
+                                    {{ record.economic_code.name|default:record.source_description|default:"—" }}
+                                </td>
+
+                                <td>{{ record.get_record_category_display }}</td>
+
+                                <td>{{ record.programme.name|default:"—" }}</td>
+
+                                <td>{{ record.funding_source.name|default:"—" }}</td>
+
+                                <td>
+                                    &#8358;{{ record.amount|floatformat:2|intcomma }}
+                                </td>
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="7" class="public-empty">
+                                    No budget records are available.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% if page_obj.has_other_pages %}
+                <div class="public-pagination">
+
+                    <span>
+                        Page {{ page_obj.number }}
+                        of {{ page_obj.paginator.num_pages }}
+                    </span>
+
+                    <div>
+                        {% if page_obj.has_previous %}
+                            <a href="?page={{ page_obj.previous_page_number }}">
+                                Previous
+                            </a>
+                        {% endif %}
+
+                        {% if page_obj.has_next %}
+                            <a href="?page={{ page_obj.next_page_number }}">
+                                Next
+                            </a>
+                        {% endif %}
+                    </div>
+
+                </div>
+            {% endif %}
+
+        </section>
+
+        <footer class="public-footer">
+            <span>Zamfara State Government</span>
+            <a href="{% url 'public_publication_list' %}">
+                Back to Public Budget Portal
+            </a>
+        </footer>
+
+        </main>
+    </div>
+
+</div>
+
+{% endblock %}

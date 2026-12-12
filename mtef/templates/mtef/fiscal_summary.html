@@ -1,0 +1,133 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="app-shell">
+  {% include "core/_workspace_sidebar.html" %}
+  <main class="main-content">
+
+    <div class="panel">
+      <h1>MTEF Three-Year Fiscal Summary</h1>
+      <p>{{ framework.title }}</p>
+      <p>Status: <strong>{{ framework.status }}</strong></p>
+
+      <p>
+        <a href="{% url 'mtef:framework_detail' framework.pk %}">
+          Back to Framework Details
+        </a>
+        |
+        <a href="{% url 'mtef:remaining_export_summary' framework.pk %}">
+          Export CSV
+        </a>
+      </p>
+
+      {% if framework.status == "DRAFT" %}
+        {% if perms.mtef.add_mtefrevenueprojection %}
+          <p>
+            <a href="{% url 'mtef:remaining_add_revenue' framework.pk %}">
+              Add Revenue Projection
+            </a>
+          </p>
+        {% endif %}
+
+        {% if perms.mtef.add_mtefexpenditureceiling %}
+          <p>
+            <a href="{% url 'mtef:remaining_add_ceiling' framework.pk %}">
+              Add Expenditure Ceiling
+            </a>
+          </p>
+        {% endif %}
+      {% endif %}
+
+      <p>
+        <strong>Important:</strong>
+        A zero displayed below may mean no data has been entered.
+        Check the data-entry status before interpreting the balance.
+      </p>
+
+      <div style="overflow-x:auto;">
+        <table class="table" border="1" cellpadding="8">
+          <thead>
+            <tr>
+              <th>Fiscal Year</th>
+              <th>Revenue (NGN)</th>
+              <th>Expenditure (NGN)</th>
+              <th>Indicative Balance (NGN)</th>
+              <th>Revenue Status</th>
+              <th>Expenditure Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <td>{{ row.year }}</td>
+                <td>{{ row.revenue|floatformat:2 }}</td>
+                <td>{{ row.expenditure|floatformat:2 }}</td>
+                <td>{{ row.balance|floatformat:2 }}</td>
+                <td>
+                  {% if row.revenue_entered %}
+                    Entered
+                  {% else %}
+                    Not Yet Entered
+                  {% endif %}
+                </td>
+                <td>
+                  {% if row.expenditure_entered %}
+                    Entered
+                  {% else %}
+                    Not Yet Entered
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Three-Year Totals</h2>
+      <p>
+        Revenue: NGN {{ total_revenue|floatformat:2 }}
+      </p>
+      <p>
+        Expenditure: NGN {{ total_expenditure|floatformat:2 }}
+      </p>
+
+      <h2>Revenue by Year and Category</h2>
+      <table class="table" border="1" cellpadding="8">
+        <tr>
+          <th>Year</th>
+          <th>Category</th>
+          <th>Amount (NGN)</th>
+        </tr>
+        {% for item in revenue_breakdown %}
+          <tr>
+            <td>{{ item.fiscal_year }}</td>
+            <td>{{ item.revenue_category }}</td>
+            <td>{{ item.total|floatformat:2 }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3">No revenue projections entered.</td></tr>
+        {% endfor %}
+      </table>
+
+      <h2>Expenditure by Year and Category</h2>
+      <table class="table" border="1" cellpadding="8">
+        <tr>
+          <th>Year</th>
+          <th>Category</th>
+          <th>Amount (NGN)</th>
+        </tr>
+        {% for item in expenditure_breakdown %}
+          <tr>
+            <td>{{ item.fiscal_year }}</td>
+            <td>{{ item.expenditure_category }}</td>
+            <td>{{ item.total|floatformat:2 }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3">No expenditure ceilings entered.</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+
+  </main>
+</div>
+{% endblock %}

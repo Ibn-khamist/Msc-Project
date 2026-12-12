@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Create MTEF Framework | Zamfara OPEN BUDGET AND MTEF
+{% endblock %}
+
+{% block content %}
+
+<div class="app-shell">
+
+    {% include 'core/_workspace_sidebar.html' %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Open navigation"
+            >&#9776;</button>
+
+            <div>
+                <h2>Create MTEF Framework</h2>
+                <p>Three-Year Medium-Term Fiscal Planning</p>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <div>
+                <span class="eyebrow">
+                    MTEF FRAMEWORK REGISTRATION
+                </span>
+
+                <h1>New MTEF Planning Framework</h1>
+
+                <p>
+                    Zamfara State Ministry of Budget and Planning.
+                    Complete the information below to establish
+                    a new three-year fiscal planning framework.
+                </p>
+            </div>
+        </section>
+
+        <section class="panel" style="padding: 25px;">
+
+            <h2>Framework Information</h2>
+
+            <p style="margin-bottom: 20px;">
+                All new frameworks will initially be saved
+                with Draft status.
+            </p>
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="notice notice-warning">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+
+                    <div style="margin-bottom: 22px;">
+
+                        <label
+                            for="{{ field.id_for_label }}"
+                            style="
+                                display: block;
+                                font-weight: 600;
+                                margin-bottom: 8px;
+                            "
+                        >
+                            {{ field.label }}
+                            {% if field.field.required %}
+                                <span style="color: #b91c1c;">*</span>
+                            {% endif %}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small style="display: block; margin-top: 5px;">
+                                {{ field.help_text }}
+                            </small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div style="
+                                color: #b91c1c;
+                                margin-top: 5px;
+                            ">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+                <div style="
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 12px;
+                    margin-top: 25px;
+                ">
+
+                    <button
+                        type="submit"
+                        style="
+                            background: #123b30;
+                            color: white;
+                            border: none;
+                            padding: 12px 22px;
+                            border-radius: 6px;
+                            cursor: pointer;
+                            font-weight: 600;
+                        "
+                    >
+                        Save Draft Framework
+                    </button>
+
+                    <a
+                        href="{% url 'mtef:dashboard' %}"
+                        style="
+                            padding: 12px 22px;
+                            background: #e5e7eb;
+                            color: #253047;
+                            border-radius: 6px;
+                            text-decoration: none;
+                        "
+                    >
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const toggle = document.getElementById("menuToggle");
+    const sidebar = document.getElementById("sidebar");
+
+    if (toggle && sidebar) {
+        toggle.addEventListener("click", function () {
+            sidebar.classList.toggle("sidebar-open");
+        });
+
+        document.addEventListener("click", function (event) {
+            if (
+                window.innerWidth <= 850 &&
+                !sidebar.contains(event.target) &&
+                !toggle.contains(event.target)
+            ) {
+                sidebar.classList.remove("sidebar-open");
+            }
+        });
+    }
+});
+</script>
+
+{% endblock %}

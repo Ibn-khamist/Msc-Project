@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Macroeconomic Assumptions | MTEF Planning
+{% endblock %}
+
+{% block content %}
+
+<div class="app-shell">
+
+    {% include 'core/_workspace_sidebar.html' %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <h1>Macroeconomic Assumptions</h1>
+        </header>
+
+        <section class="welcome-section">
+            <h2>Enter Macroeconomic Assumptions</h2>
+
+            <p>
+                {{ framework.title }}
+            </p>
+
+            <p>
+                Planning Period:
+                FY{{ framework.start_year }}
+                to FY{{ framework.end_year }}
+            </p>
+        </section>
+
+        <section class="panel">
+
+            <h2>Annual Economic Planning Assumptions</h2>
+
+            <p>
+                Enter the official economic assumptions
+                for the selected fiscal year.
+                Leave optional indicators blank where
+                official figures are not yet available.
+            </p>
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+
+                    <div style="margin-bottom: 20px;">
+
+                        <label
+                            for="{{ field.id_for_label }}"
+                            style="
+                                display: block;
+                                font-weight: 600;
+                                margin-bottom: 8px;
+                            "
+                        >
+                            {{ field.label }}
+
+                            {% if field.field.required %}
+                                <span style="color: #b91c1c;">
+                                    *
+                                </span>
+                            {% endif %}
+
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small style="
+                                display: block;
+                                margin-top: 5px;
+                            ">
+                                {{ field.help_text }}
+                            </small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div style="
+                                color: #b91c1c;
+                                margin-top: 5px;
+                            ">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+                <div style="
+                    display: flex;
+                    gap: 15px;
+                    flex-wrap: wrap;
+                    margin-top: 25px;
+                ">
+
+                    <button
+                        type="submit"
+                        style="
+                            background: #123b30;
+                            color: white;
+                            border: none;
+                            padding: 12px 22px;
+                            border-radius: 6px;
+                            cursor: pointer;
+                            font-weight: 600;
+                        "
+                    >
+                        Save Macroeconomic Assumptions
+                    </button>
+
+                    <a
+                        href="{% url 'mtef:framework_detail' framework.pk %}"
+                        style="
+                            display: inline-block;
+                            padding: 12px 20px;
+                            text-decoration: none;
+                        "
+                    >
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}

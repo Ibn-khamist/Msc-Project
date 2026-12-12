@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% block title %}Official MTEF Review | {{ framework.title }}{% endblock %}
+{% block content %}
+<div class="app-shell mtef-official-review">
+  {% include 'core/_workspace_sidebar.html' %}
+  <main class="main-content">
+    <header class="topbar"><h1>Official MTEF Financial Mapping & Review</h1></header>
+    <section class="welcome-section">
+      <h2>{{ framework.title }}</h2>
+      <p>Source schedules are stored separately from approved annual budget records. Mapping rules only create MTEF planning records after confirmation.</p>
+      <p><strong>Status:</strong> {{ framework.get_status_display }} · <a href="{% url 'mtef:framework_detail' framework.pk %}">Return to MTEF workspace</a></p>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card"><h3>Source schedule lines</h3><h2>{{ line_count }}</h2></div>
+      <div class="stat-card"><h3>Confirmed mappings</h3><h2>{{ mapping_confirmed_count }}</h2></div>
+      <div class="stat-card"><h3>Suggested mappings</h3><h2>{{ mapping_suggested_count }}</h2></div>
+      <div class="stat-card"><h3>Open quality flags</h3><h2>{{ unreviewed_flag_count }}</h2></div>
+      <div class="stat-card"><h3>Rows awaiting review</h3><h2>{{ flagged_line_count }}</h2></div>
+    </section>
+
+    {% if messages %}
+      <section class="panel">
+        {% for message in messages %}<p class="{{ message.tags }}">{{ message }}</p>{% endfor %}
+      </section>
+    {% endif %}
+
+    <section class="panel">
+      <h2>1. Confirm source-to-code / source-to-MDA mappings</h2>
+      <p>Suggested mappings were prepared from exact source labels, explicit VAT terminology, and the corresponding lead ministry names in the project's MDA register. They are not used in projection records until confirmed here.</p>
+      {% if framework.status == 'DRAFT' %}
+      <form method="post" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save_mapping">
+        <div><label for="source_choice"><strong>Official source label</strong></label><select required name="source_choice" id="source_choice" style="width:100%;padding:10px;">{% for item in source_choices %}<option value="{{ item.value }}">{{ item.label }}</option>{% endfor %}</select></div>
+        <div><label for="target_choice"><strong>Destination MDA / economic code</strong></label><select required name="target_choice" id="target_choice" style="width:100%;padding:10px;"><optgroup label="MDAs">{% for mda in mdas %}<option data-kind="MDA" value="MDA::{{ mda.pk }}">{{ mda.code }} — {{ mda.name }}</option>{% endfor %}</optgroup><optgroup label="Revenue economic codes">{% for code in economic_codes %}<option data-kind="ECONOMIC_CODE" value="ECONOMIC_CODE::{{ code.pk }}">{{ code.code }} — {{ code.name }}</option>{% endfor %}</optgroup></select></div>
+        <div><button class="btn-primary" type="submit">Save and confirm mapping</button></div>
+      </form>
+      <script>
+      (function(){
+        const source=document.getElementById('source_choice');
+        const target=document.getElementById('target_choice');
+        function filterTargets(){
+          const kind=(source.value||'').split('::')[0];
+          const required=kind==='SECTOR_MDA'?'MDA':'ECONOMIC_CODE';
+          let first=null;
+          Array.from(target.options).forEach(o=>{
+            const show=o.dataset.kind===required;
+            o.hidden=!show;
+            if(show&&!first) first=o;
+          });
+          if(first) first.selected=true;
+          Array.from(target.querySelectorAll('optgroup')).forEach(g=>{
+            const visible=Array.from(g.querySelectorAll('option')).some(o=>!o.hidden);
+            g.hidden=!visible;
+          });
+        }
+        source.addEventListener('change',filterTargets); filterTargets();
+      })();
+      </script>
+      {% else %}<p>This framework is no longer in Draft; mappings are read-only.</p>{% endif %}
+
+      {% if framework.status == 'DRAFT' and mapping_suggested_count %}
+      <form method="post" style="margin-top:16px;" onsubmit="return confirm('Confirm every suggested mapping currently listed for this framework? Check the suggested destination names first. This will not approve or publish the framework.');">
+        {% csrf_token %}<input type="hidden" name="action" value="confirm_all_suggestions">
+        <button type="submit">Confirm all listed suggestions</button>
+        <small>Confirms only the source labels that already have a suggested target. Unlabelled sectors and ambiguous Judiciary allocations are not suggested.</small>
+      </form>
+      {% endif %}
+      <h3 style="margin-top:22px;">Existing mapping suggestions and confirmations</h3>
+      <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;min-width:700px;">
+        <thead><tr><th>Source label</th><th>Mapping type</th><th>Destination</th><th>Status</th><th>Basis</th><th>Action</th></tr></thead>
+        <tbody>{% for rule in mapping_rules %}
+          <tr>
+            <td>{{ rule.source_label }}</td><td>{{ rule.get_mapping_type_display }}</td>
+            <td>{% if rule.mda %}{{ rule.mda.code }} — {{ rule.mda.name }}{% elif rule.economic_code %}{{ rule.economic_code.code }} — {{ rule.economic_code.name }}{% else %}Not mapped{% endif %}</td>
+            <td>{{ rule.get_status_display }}</td><td>{{ rule.suggestion_reason|default:rule.notes|default:'Administrator mapping' }}</td>
+            <td>{% if framework.status == 'DRAFT' %}
+              {% if rule.status == 'SUGGESTED' %}<form method="post" style="display:inline;">{% csrf_token %}<input type="hidden" name="action" value="confirm_suggestion"><input type="hidden" name="mapping_id" value="{{ rule.pk }}"><button type="submit">Confirm suggestion</button></form>{% endif %}
+              <form method="post" style="display:inline;" onsubmit="return confirm('Remove this mapping rule? Source values will remain unchanged.');">{% csrf_token %}<input type="hidden" name="action" value="remove_mapping"><input type="hidden" name="mapping_id" value="{{ rule.pk }}"><button type="submit">Remove</button></form>
+            {% else %}Read only{% endif %}</td>
+          </tr>
+        {% empty %}<tr><td colspan="6">No source mappings have been suggested yet. Run the official schedule synchronisation command first.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+
+    <section class="panel">
+      <h2>2. Review flagged source schedules</h2>
+      <p>A review decision records that an authorised reviewer has examined the source discrepancy. It does not change the source amount or make an incomplete schedule complete.</p>
+      {% for group in schedule_groups %}
+        {% if group.flagged_count %}
+        <details style="margin:10px 0;padding:12px;border:1px solid #ddd;border-radius:8px;">
+          <summary><strong>FY{{ group.year }} — {{ group.line_type }}</strong> · {{ group.flagged_count }} pending flagged rows</summary>
+          {% if framework.status == 'DRAFT' %}
+          <form method="post" style="margin-top:12px;display:grid;gap:8px;">
+            {% csrf_token %}<input type="hidden" name="action" value="review_group"><input type="hidden" name="fiscal_year" value="{{ group.year }}"><input type="hidden" name="line_type" value="{{ group.line_type }}">
+            <label><strong>Reviewer decision</strong><select name="decision"><option value="VERIFIED">Reviewed and accepted for use</option><option value="REJECTED">Rejected from projection import</option></select></label>
+            <label><strong>Review note</strong><textarea required name="reviewer_notes" rows="2" placeholder="Explain what was checked and why the source rows are accepted or rejected."></textarea></label>
+            <button type="submit">Save group review decision</button>
+          </form>
+          {% endif %}
+        </details>
+        {% endif %}
+      {% endfor %}
+      <h3>Official source quality flags</h3>
+      {% for flag in review_flags %}
+        <article style="padding:12px 0;border-bottom:1px solid #e5e7eb;">
+          <p><strong>{{ flag.get_status_display }}</strong> · {{ flag.category }}</p>
+          <p>{{ flag.description }}</p>
+          {% if flag.status != 'OPEN' %}<p><small>Reviewed by {{ flag.reviewer|default:'—' }} · {{ flag.reviewed_at|date:'d M Y H:i' }} · {{ flag.resolution_note }}</small></p>
+          {% elif framework.status == 'DRAFT' %}
+          <form method="post" style="display:grid;gap:8px;">
+            {% csrf_token %}<input type="hidden" name="action" value="acknowledge_flag"><input type="hidden" name="flag_id" value="{{ flag.pk }}">
+            <textarea required rows="2" name="resolution_note" placeholder="Record why this source limitation is acknowledged and what supporting evidence was checked."></textarea>
+            <button type="submit">Acknowledge this source issue</button>
+          </form>
+          {% endif %}
+        </article>
+      {% empty %}<p>No source quality flags were registered.</p>{% endfor %}
+    </section>
+
+    <section class="panel">
+      <h2>3. Source schedule register</h2>
+      <p>All source rows remain traceable to their source workbook, worksheet and cell. Aggregate totals are excluded from automatic projection building to avoid double-counting.</p>
+      {% for group in schedule_groups %}
+        <details style="margin:10px 0;padding:12px;border:1px solid #ddd;border-radius:8px;" {% if forloop.first %}open{% endif %}>
+          <summary><strong>FY{{ group.year }} — {{ group.line_type }}</strong> · {{ group.rows|length }} rows</summary>
+          <div style="overflow-x:auto;margin-top:10px;"><table style="width:100%;border-collapse:collapse;min-width:850px;">
+            <thead><tr><th>Source item / sector</th><th>Amount</th><th>Share</th><th>Mapped destination</th><th>Review</th><th>Source reference</th></tr></thead>
+            <tbody>{% for item in group.rows %}{% with line=item.line rule=item.mapping_rule %}
+              <tr>
+                <td>{{ line.sector_name|default:line.item_label|default:line.section }}{% if line.is_aggregate %}<br><small>Aggregate / subtotal — excluded from projection import</small>{% endif %}</td>
+                <td>{% if line.amount != None %}₦{{ line.amount|floatformat:2 }}{% else %}{{ line.raw_value|default:'Not numeric' }}{% endif %}</td>
+                <td>{% if line.share != None %}{{ line.share|floatformat:4 }}{% else %}—{% endif %}</td>
+                <td>{% if rule %}{% if rule.mda %}{{ rule.mda.name }}{% elif rule.economic_code %}{{ rule.economic_code.code }} — {{ rule.economic_code.name }}{% endif %}<br><small>{{ rule.get_status_display }}</small>{% else %}Unmapped{% endif %}</td>
+                <td>{% if line.requires_review %}<strong>{{ line.get_review_status_display }}</strong><br><small>{{ line.review_note }}</small>{% else %}No source-row flag{% endif %}</td>
+                <td><small>{{ line.source_file }}<br>{{ line.source_sheet }}!{{ line.source_cell }}{% if line.share_cell %} / share {{ line.share_cell }}{% endif %}</small></td>
+              </tr>
+            {% endwith %}{% endfor %}</tbody>
+          </table></div>
+        </details>
+      {% empty %}<p>No normalised source schedule rows are registered yet.</p>{% endfor %}
+    </section>
+
+    <section class="panel">
+      <h2>4. Create mapped MTEF records</h2>
+      <p>The mapping builder creates MTEF revenue projections and MDA expenditure ceilings only from confirmed mapping rules. It does not write to the annual approved-budget FinancialRecord table.</p>
+      <p><strong>Currently saved:</strong> {{ existing_revenue_records }} revenue projections · {{ existing_ceiling_records }} MDA expenditure ceilings.</p>
+      {% if framework.status == 'DRAFT' %}
+      <form method="post" onsubmit="return confirm('Build or refresh financial records from confirmed mappings? Manually entered records will be preserved; source rows with unresolved quality flags will be skipped.');">
+        {% csrf_token %}<input type="hidden" name="action" value="build_mapped_records">
+        <button type="submit" class="btn-primary">Build mapped MTEF financial records</button>
+      </form>
+      {% else %}<p>This framework is read-only.</p>{% endif %}
+      <p><strong>Protection:</strong> Existing manually entered projections and ceilings are preserved. Source rows with unresolved review flags are excluded. The framework remains Draft.</p>
+    </section>
+  </main>
+</div>
+{% endblock %}

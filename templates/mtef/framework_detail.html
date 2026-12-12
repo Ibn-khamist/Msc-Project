@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}{{ framework.title }} | MTEF{% endblock %}
+{% block content %}
+<!-- ZAMFARA_MTEF_DETAIL_STYLE_SCOPE_START -->
+<div class="mtef-official-review mtef-framework-detail">
+
+<div class="app-shell">{% include 'core/_workspace_sidebar.html' %}<main class="main-content">
+<header class="topbar"><button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation">&#9776;</button><div><h2>MTEF Planning Workspace</h2><p>{{ framework.start_year }}–{{ framework.end_year }}</p></div></header>
+<section class="page-header"><div><span class="eyebrow">{{ framework.get_status_display }}</span><h1>{{ framework.title }}</h1><p>Manage the planning period's macroeconomic assumptions, projections, ceilings and source documents.</p></div><a class="btn-secondary" href="{% url 'mtef:dashboard' %}">Back to MTEF periods</a></section>
+<section class="content-section"><div class="section-heading"><div><h2>Planning overview</h2><p>{{ framework.fiscal_strategy|default:'No fiscal strategy has been recorded.' }}</p></div></div><div class="mtef-summary-grid"><div><strong>Government priorities</strong><p>{{ framework.government_priorities|default:'Not entered.' }}</p></div><div><strong>Fiscal risks</strong><p>{{ framework.fiscal_risks|default:'Not entered.' }}</p></div></div></section>
+<section class="content-section"><div class="section-heading"><div><h2>Macroeconomic Assumptions</h2><p>Annual assumptions for each fiscal year in this planning period.</p></div>{% if framework.status == 'DRAFT' %}<a class="btn-primary" href="{% url 'mtef:create_macroeconomic_assumption' framework.pk %}">Add assumption</a>{% endif %}</div><div class="table-responsive"><table class="budget-table workspace-table"><thead><tr><th>Fiscal year</th><th>GDP growth</th><th>Inflation</th><th>Exchange rate</th><th>Crude oil price</th><th>Oil production</th><th>Status</th></tr></thead><tbody>{% for row in assumption_rows %}<tr><td>{{ row.year }}</td>{% if row.assumption %}<td>{{ row.assumption.gdp_growth_rate|default:'—' }}</td><td>{{ row.assumption.inflation_rate|default:'—' }}</td><td>{{ row.assumption.exchange_rate|default:'—' }}</td><td>{{ row.assumption.crude_oil_price|default:'—' }}</td><td>{{ row.assumption.oil_production|default:'—' }}</td><td>Entered</td>{% else %}<td colspan="5">Not entered</td><td>Pending</td>{% endif %}</tr>{% endfor %}</tbody></table></div></section>
+<section class="content-section"><div class="section-heading"><div><h2>Supporting Documents</h2><p>Official EFU-FSP-BPS files, MTEF workbooks and supporting publications for this period.</p></div>{% if can_upload_documents %}<a class="btn-primary" href="{% url 'mtef:upload_document' framework.pk %}">Upload document</a>{% endif %}</div><div class="document-list">{% for document in documents %}<article class="document-row"><div><strong>{{ document.title }}</strong><small>{{ document.get_document_type_display }} · {{ document.file.name|cut:'mtef_documents/' }} · {% if document.is_public %}Public{% else %}Internal{% endif %}</small>{% if document.description %}<p>{{ document.description }}</p>{% endif %}</div><div class="document-row-actions">{% if document.is_public and framework.status == 'APPROVED' %}<a class="btn-secondary" href="{% url 'mtef:public_document_download' document.pk %}">Download</a>{% endif %}{% if can_publish_documents %}<form method="post" action="{% url 'mtef:document_visibility' framework.pk document.pk %}">{% csrf_token %}<button class="btn-secondary" type="submit">{% if document.is_public %}Make private{% else %}Make public{% endif %}</button></form>{% endif %}</div></article>{% empty %}<div class="empty-state"><p>No supporting documents have been uploaded for this period.</p></div>{% endfor %}</div></section>
+</main></div><script>document.addEventListener('DOMContentLoaded',function(){const t=document.getElementById('menuToggle'),s=document.getElementById('sidebar');if(t&&s)t.addEventListener('click',()=>s.classList.toggle('open'));});</script>
+
+
+<!-- OFFICIAL MTEF SOURCE DATA START -->
+<section class="panel official-mtef-panel" style="margin:28px 0;padding:22px;border:1px solid #d8e3df;border-radius:12px;background:#fff;">
+  <h2>Official EFU-FSP-BPS Source Data</h2>
+    <p><a class="btn-primary" href="{% url 'mtef:official_schedule_review' framework.pk %}">Review financial mappings and source flags</a></p>
+  {% if official_source_available %}
+    <p><strong>Source workbook:</strong> {{ official_source_workbook|default:"Not recorded" }}</p>
+    <p><strong>Supporting report:</strong> {{ official_source_document|default:"Not recorded" }}</p>
+    <p style="color:#53645d;">The following schedules are transcribed from the supplied source files. Worksheet and cell references are retained for verification.</p>
+
+    <h3>Macroeconomic assumptions from official source</h3>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;min-width:900px;">
+        <thead><tr><th>Year</th><th>National GDP growth (%)</th><th>National inflation (%)</th><th>State GDP growth (%)</th><th>State inflation (%)</th><th>Nominal state GDP</th><th>Oil benchmark ($/barrel)</th><th>Oil production (mbpd)</th><th>Exchange rate (NGN/$)</th><th>Source cells</th></tr></thead>
+        <tbody>
+        {% for row in official_macro_rows %}
+          <tr>
+            <td>{{ row.fiscal_year }}</td>
+            <td>{% if row.national_gdp_growth_pct != None %}{{ row.national_gdp_growth_pct|floatformat:2 }}{% else %}Not reported{% endif %}</td>
+            <td>{% if row.national_inflation_pct != None %}{{ row.national_inflation_pct|floatformat:2 }}{% else %}Not reported{% endif %}</td>
+            <td>{% if row.state_gdp_growth_pct != None %}{{ row.state_gdp_growth_pct|floatformat:2 }}{% else %}Not reported{% endif %}</td>
+            <td>{% if row.state_inflation_pct != None %}{{ row.state_inflation_pct|floatformat:2 }}{% else %}Not reported{% endif %}</td>
+            <td>{% if row.state_gdp_nominal != None %}{{ row.state_gdp_nominal|floatformat:2 }} <small>(unit not stated)</small>{% else %}Not reported{% endif %}</td>
+            <td>{% if row.oil_price_benchmark != None %}{{ row.oil_price_benchmark|floatformat:2 }}{% else %}Not reported{% endif %}</td>
+            <td>{% if row.oil_production_benchmark != None %}{{ row.oil_production_benchmark|floatformat:2 }}{% else %}Not reported{% endif %}</td>
+            <td>{% if row.exchange_rate != None %}{{ row.exchange_rate|floatformat:2 }}{% else %}Not reported{% endif %}</td>
+            <td><small>{{ row.source_sheet }}: {{ row.source_cells }}</small></td>
+          </tr>
+        {% empty %}<tr><td colspan="10">No macroeconomic source rows were supplied.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p><small>National and state indicators are deliberately displayed separately. A blank state cell is not filled using a national assumption.</small></p>
+
+    <h3 style="margin-top:26px;">Aggregate Fiscal Framework</h3>
+    <p>Revenue, expenditure, financing and other fiscal framework entries, grouped by fiscal year.</p>
+    {% for year_group in official_fiscal_groups %}
+      <details style="margin:12px 0;border:1px solid #e2e8e5;border-radius:8px;padding:12px;" {% if forloop.first %}open{% endif %}>
+        <summary><strong>FY{{ year_group.year }} — {{ year_group.lines|length }} source lines</strong></summary>
+        <div style="overflow-x:auto;margin-top:12px;">
+          <table style="width:100%;border-collapse:collapse;min-width:760px;">
+            <thead><tr><th>Section</th><th>Item</th><th>Amount / value</th><th>Unit</th><th>Source</th><th>Review</th></tr></thead>
+            <tbody>
+            {% for line in year_group.lines %}
+              <tr>
+                <td>{{ line.section }}</td><td>{{ line.item_label }}</td>
+                <td>{% if line.value != None %}{{ line.value|floatformat:2 }}{% else %}Non-numeric source value{% endif %}</td>
+                <td>{{ line.unit|default:"—" }}</td>
+                <td><small>{{ line.source_sheet }}!{{ line.source_cell }}</small></td>
+                <td>{% if line.requires_review %}<strong>Review required</strong><br><small>{{ line.review_note }}</small>{% else %}Source value{% endif %}</td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    {% empty %}<p>No aggregate fiscal framework rows were extracted.</p>{% endfor %}
+
+    <h3 style="margin-top:26px;">Sector Allocation Schedules</h3>
+    <p>Source schedule lines are shown as supplied; they are not represented as MDA expenditure ceilings.</p>
+    {% for year_group in official_sector_groups %}
+      <details style="margin:12px 0;border:1px solid #e2e8e5;border-radius:8px;padding:12px;">
+        <summary><strong>FY{{ year_group.year }} — sector schedules</strong></summary>
+        {% for category_group in year_group.categories %}
+          <h4>{{ category_group.category }}</h4>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;min-width:700px;">
+              <thead><tr><th>Sector</th><th>Ceiling amount (NGN)</th><th>Share (%)</th><th>Source</th><th>Review</th></tr></thead>
+              <tbody>
+              {% for row in category_group.rows %}
+                <tr>
+                  <td>{{ row.sector_name|default:"Unlabelled source row" }}</td>
+                  <td>{% if row.ceiling_amount != None %}{{ row.ceiling_amount|floatformat:2 }}{% else %}Non-numeric source value{% endif %}</td>
+                  <td>{% if row.share_pct != None %}{{ row.share_pct|floatformat:2 }}{% else %}Not stated{% endif %}</td>
+                  <td><small>{{ row.source_sheet }}!{{ row.source_cell }}</small></td>
+                  <td>{% if row.requires_review %}<strong>Review required</strong><br><small>{{ row.review_note }}</small>{% else %}Source value{% endif %}</td>
+                </tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endfor %}
+      </details>
+    {% empty %}<p>No sector-level rows were supplied for this planning period.</p>{% endfor %}
+
+    <h3 style="margin-top:26px;">Sector Schedule Reconciliation</h3>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;min-width:720px;">
+        <thead><tr><th>Year</th><th>Schedule</th><th>Populated rows</th><th>Schedule total (NGN)</th><th>Macro framework total (NGN)</th><th>Difference (%)</th></tr></thead>
+        <tbody>
+        {% for row in official_sector_summary_rows %}
+          <tr><td>{{ row.year }}</td><td>{{ row.sheet }}</td><td>{{ row.populated_rows }}</td><td>{{ row.sum_named_and_unlabelled_rows|default:"—" }}</td><td>{{ row.macro_framework_total|default:"—" }}</td><td>{{ row.difference_percent|default:"Not comparable" }}</td></tr>
+        {% empty %}<tr><td colspan="6">No sector reconciliation summaries are available.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin-top:26px;">Source Data Quality and Review Items ({{ official_quality_issues|length }})</h3>
+    <p>These issues must be resolved or formally acknowledged before the framework is approved or its documents are made public.</p>
+    <ol>{% for issue in official_quality_issues %}<li style="margin:8px 0;">{{ issue }}</li>{% empty %}<li>No source quality issues were recorded.</li>{% endfor %}</ol>
+
+    {% if official_source_fiscal_risks %}
+      <h3 style="margin-top:26px;">Extracted Fiscal Risks</h3>
+      <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;min-width:650px;">
+        <thead><tr><th>Risk</th><th>Likelihood</th><th>Response</th></tr></thead>
+        <tbody>{% for risk in official_source_fiscal_risks %}<tr><td>{{ risk.risk }}</td><td>{{ risk.likelihood }}</td><td>{{ risk.response }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    {% endif %}
+  {% else %}
+    <p><strong>Official MTEF source data is not available in this page's context.</strong> The template is rendering, but the framework view has not supplied the source-data context.</p>
+  {% endif %}
+</section>
+<!-- OFFICIAL MTEF SOURCE DATA END -->
+
+
+</div>
+<!-- ZAMFARA_MTEF_DETAIL_STYLE_SCOPE_END -->
+{% endblock %}

@@ -1,0 +1,88 @@
+﻿
+# ==========================================
+# PYTHON
+# ==========================================
+
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+
+# ==========================================
+# VIRTUAL ENVIRONMENTS
+# ==========================================
+
+venv/
+.venv/
+env/
+
+
+# ==========================================
+# ENVIRONMENT VARIABLES AND SECRETS
+# ==========================================
+
+.env
+.env.*
+!.env.example
+
+
+# ==========================================
+# DJANGO LOCAL FILES
+# ==========================================
+
+*.log
+staticfiles/
+media/
+
+
+# ==========================================
+# DATABASES AND BACKUPS
+# ==========================================
+
+*.sqlite3
+*.sqlite3-*
+*.sqlite3.*
+*.bak
+*.backup
+
+
+# ==========================================
+# PRIVATE SOURCE DATA
+# ==========================================
+
+data/source/
+data/private/
+
+
+# ==========================================
+# TEST AND COVERAGE FILES
+# ==========================================
+
+.coverage
+htmlcov/
+.pytest_cache/
+
+
+# ==========================================
+# IDE AND OPERATING SYSTEM FILES
+# ==========================================
+
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+
+# ==========================================
+# TEMPORARY INVESTIGATION SCRIPTS
+# ==========================================
+
+/inspect_*.py
+/verify_*.py
+/check_export_audit.py
+/test_export_audit.py
+# Local backups and temporary archives
+/backups/
+*.backup-*
+*.tar.gz

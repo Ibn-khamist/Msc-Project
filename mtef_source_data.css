@@ -1,0 +1,267 @@
+/* ================================================================
+   ZAMFARA MTEF — OFFICIAL SOURCE DATA PRESENTATION (V2)
+   Independent of the main MTEF page wrapper so the appended source
+   schedules remain styled even when the legacy template places them
+   outside the original app-shell/main-content elements.
+   ================================================================ */
+
+.mtef-source-data-suite,
+.mtef-source-data-suite * {
+    box-sizing: border-box;
+}
+
+.mtef-source-data-suite {
+    --mtef-source-ink: #1d2b45;
+    --mtef-source-muted: #64748b;
+    --mtef-source-line: #e2e8f0;
+    --mtef-source-blue: #3157c8;
+    --mtef-source-blue-dark: #25469f;
+    width: min(100% - 32px, 1600px);
+    margin: 30px auto 52px;
+    color: var(--mtef-source-ink);
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.mtef-source-data-suite .mtef-source-data-panel {
+    display: block;
+    width: 100%;
+    margin: 0 0 22px !important;
+    padding: clamp(18px, 2.2vw, 28px) !important;
+    overflow: hidden;
+    border: 1px solid var(--mtef-source-line) !important;
+    border-radius: 16px !important;
+    background: #ffffff !important;
+    box-shadow: 0 7px 24px rgba(31, 50, 84, 0.065) !important;
+}
+
+.mtef-source-data-suite .mtef-source-data-panel h2 {
+    display: block;
+    margin: 0 0 12px !important;
+    padding: 0 0 12px;
+    border-bottom: 1px solid #edf1f6;
+    color: var(--mtef-source-ink) !important;
+    font-size: clamp(16px, 1.45vw, 19px) !important;
+    font-weight: 800 !important;
+    line-height: 1.35;
+    letter-spacing: -0.25px;
+}
+
+.mtef-source-data-suite .mtef-source-data-panel h3 {
+    margin: 23px 0 11px !important;
+    color: #344767 !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    line-height: 1.45;
+}
+
+.mtef-source-data-suite .mtef-source-data-panel h4 {
+    margin: 18px 0 9px !important;
+    color: #3c5070 !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    letter-spacing: .15px;
+}
+
+.mtef-source-data-suite .mtef-source-data-panel p {
+    margin: 8px 0 12px !important;
+    color: var(--mtef-source-muted) !important;
+    font-size: 12px !important;
+    line-height: 1.75 !important;
+    overflow-wrap: anywhere;
+}
+
+.mtef-source-data-suite .mtef-source-data-panel p strong {
+    color: #344767;
+    font-weight: 800;
+}
+
+.mtef-source-data-suite .mtef-source-data-panel a.btn-primary,
+.mtef-source-data-suite .mtef-source-data-panel a.button,
+.mtef-source-data-suite .mtef-source-data-panel button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    margin: 4px 0 8px;
+    padding: 9px 16px;
+    border: 0;
+    border-radius: 9px;
+    background: linear-gradient(110deg, var(--mtef-source-blue), var(--mtef-source-blue-dark));
+    box-shadow: 0 4px 11px rgba(49, 87, 200, .16);
+    color: #fff !important;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.4;
+    text-decoration: none !important;
+    cursor: pointer;
+}
+
+.mtef-source-data-suite .mtef-source-data-panel a.btn-primary:hover,
+.mtef-source-data-suite .mtef-source-data-panel a.button:hover,
+.mtef-source-data-suite .mtef-source-data-panel button:hover {
+    filter: brightness(1.04);
+    transform: translateY(-1px);
+}
+
+.mtef-source-data-suite .mtef-source-data-panel div[style*="overflow-x"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 12px 0 16px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    border: 1px solid #e5ebf3;
+    border-radius: 11px;
+    background: #fff;
+    scrollbar-width: thin;
+    scrollbar-color: #b9c6d9 #f2f5f9;
+}
+
+.mtef-source-data-suite .mtef-source-data-panel table {
+    width: 100% !important;
+    min-width: 900px;
+    margin: 0 !important;
+    border: 0 !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    background: #fff !important;
+    color: #3f506b !important;
+    font-size: 11px !important;
+    line-height: 1.55 !important;
+}
+
+.mtef-source-data-suite .mtef-source-data-panel table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 12px 11px !important;
+    border: 0 !important;
+    border-bottom: 1px solid #dce5f0 !important;
+    background: #eef3fb !important;
+    color: #344967 !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    letter-spacing: .18px;
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.mtef-source-data-suite .mtef-source-data-panel table tbody td {
+    padding: 11px !important;
+    border: 0 !important;
+    border-bottom: 1px solid #edf1f6 !important;
+    background: #fff;
+    color: #465772 !important;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.mtef-source-data-suite .mtef-source-data-panel table tbody tr:nth-child(even) td {
+    background: #fafbfd;
+}
+
+.mtef-source-data-suite .mtef-source-data-panel table tbody tr:hover td {
+    background: #f1f5ff;
+}
+
+.mtef-source-data-suite .mtef-source-data-panel table tbody tr:last-child td {
+    border-bottom: 0 !important;
+}
+
+.mtef-source-data-suite .mtef-source-data-panel small {
+    display: inline-block;
+    color: #718096 !important;
+    font-size: 10px !important;
+    line-height: 1.55 !important;
+    overflow-wrap: anywhere;
+}
+
+.mtef-source-data-suite .mtef-source-data-panel details {
+    margin: 12px 0 !important;
+    padding: 14px 16px !important;
+    border: 1px solid #e3eaf3 !important;
+    border-radius: 11px !important;
+    background: #f8faff !important;
+    transition: background .18s ease, box-shadow .18s ease;
+}
+
+.mtef-source-data-suite .mtef-source-data-panel details[open] {
+    background: #fff !important;
+    box-shadow: 0 4px 15px rgba(31, 50, 84, .045);
+}
+
+.mtef-source-data-suite .mtef-source-data-panel summary {
+    color: #304563 !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    line-height: 1.55;
+    cursor: pointer;
+}
+
+.mtef-source-data-suite .mtef-source-data-panel summary::marker {
+    color: var(--mtef-source-blue);
+}
+
+.mtef-source-data-suite .mtef-source-data-panel ol {
+    display: grid;
+    gap: 10px;
+    margin: 14px 0 0 !important;
+    padding: 0 0 0 23px !important;
+    color: #53627a;
+}
+
+.mtef-source-data-suite .mtef-source-data-panel ol li {
+    padding: 11px 13px 11px 5px;
+    border-bottom: 1px solid #edf1f6;
+    color: #53627a;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.mtef-source-data-suite .mtef-source-data-panel ol li::marker {
+    color: #b7791f;
+    font-weight: 800;
+}
+
+.mtef-source-data-suite .mtef-source-data-panel ol li:last-child {
+    border-bottom: 0;
+}
+
+@media (max-width: 900px) {
+    .mtef-source-data-suite {
+        width: min(100% - 24px, 1600px);
+        margin-top: 22px;
+    }
+    .mtef-source-data-suite .mtef-source-data-panel {
+        padding: 18px !important;
+        border-radius: 13px !important;
+    }
+}
+
+@media (max-width: 560px) {
+    .mtef-source-data-suite {
+        width: calc(100% - 20px);
+        margin: 16px auto 32px;
+    }
+    .mtef-source-data-suite .mtef-source-data-panel {
+        padding: 15px !important;
+        margin-bottom: 15px !important;
+    }
+    .mtef-source-data-suite .mtef-source-data-panel h2 {
+        font-size: 15px !important;
+    }
+    .mtef-source-data-suite .mtef-source-data-panel table {
+        min-width: 780px;
+        font-size: 10px !important;
+    }
+    .mtef-source-data-suite .mtef-source-data-panel table thead th,
+    .mtef-source-data-suite .mtef-source-data-panel table tbody td {
+        padding: 9px !important;
+    }
+}
+
+/* ZAMFARA_MTEF_SOURCE_DATA_PRESENTATION_V2_END */

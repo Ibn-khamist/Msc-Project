@@ -1,0 +1,138 @@
+
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Publication Management | Zamfara OPEN BUDGET AND MTEF{% endblock %}
+
+{% block content %}
+
+<div class="app-shell">
+
+    {% include 'core/_workspace_sidebar.html' %}
+
+    <main class="main-content">
+
+        <header class="page-header">
+
+            <div>
+                <h1>Publication Management</h1>
+                <p>
+                    Prepare, review and control the public release
+                    of approved budget datasets.
+                </p>
+            </div>
+
+            <a href="{% url 'publication_create' %}" class="btn-primary">
+                + Create Publication
+            </a>
+
+        </header>
+
+        {% if messages %}
+            <div class="publication-messages">
+                {% for message in messages %}
+                    <div class="publication-message message-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <section class="content-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Publication Register</h2>
+                    <p>
+                        Publication records and their current approval status.
+                    </p>
+                </div>
+            </div>
+
+            <div class="table-container">
+
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Fiscal Year</th>
+                            <th>Publication Title</th>
+                            <th>Status</th>
+                            <th>Records</th>
+                            <th>Total Amount</th>
+                            <th>Created By</th>
+                            <th>Created On</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for publication in publications %}
+
+                            <tr>
+
+                                <td>
+                                    {{ publication.fiscal_year.year }}
+                                </td>
+
+                                <td>
+                                    {{ publication.title }}
+                                </td>
+
+                                <td>
+                                    <span class="publication-status status-{{ publication.status|lower }}">
+                                        {{ publication.get_status_display }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {{ publication.record_count|intcomma }}
+                                </td>
+
+                                <td>
+                                    &#8358;{{ publication.total_amount|floatformat:2|intcomma }}
+                                </td>
+
+                                <td>
+                                    {{ publication.created_by.username|default:"—" }}
+                                </td>
+
+                                <td>
+                                    {{ publication.created_at|date:"d M Y" }}
+                                </td>
+
+                                <td>
+                                    <a
+                                        href="{% url 'publication_detail' publication.pk %}"
+                                        class="detail-link"
+                                    >
+                                        View Details
+                                    </a>
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="8" class="empty-table">
+                                    No publication records have been created yet.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}

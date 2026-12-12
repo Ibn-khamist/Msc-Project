@@ -1,0 +1,339 @@
+
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Budget Reports | Zamfara OPEN BUDGET AND MTEF{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+    {% include 'core/_workspace_sidebar.html' %}
+
+    <main class="main-content">
+
+        <header class="page-header">
+            <div>
+                <h1>Budget Reports</h1>
+                <p>Analyse approved budget allocations across MDAs.</p>
+            </div>
+        </header>
+
+        <section class="content-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Report Filters</h2>
+                    <p>Select the dimensions for your budget analysis.</p>
+                </div>
+            </div>
+
+            <form method="get" class="filter-form">
+
+                <div class="filter-group">
+                    <label for="year">Fiscal Year</label>
+                    <select name="year" id="year">
+                        {% for year in fiscal_years %}
+                            <option value="{{ year.year }}"
+                                {% if selected_year == year.year|stringformat:"s" %}selected{% endif %}>
+                                {{ year.year }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="mda">MDA</label>
+                    <select name="mda" id="mda">
+                        <option value="">All MDAs</option>
+                        {% for mda in mdas %}
+                            <option value="{{ mda.id }}"
+                                {% if selected_mda == mda.id|stringformat:"s" %}selected{% endif %}>
+                                {{ mda.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="code">Economic Code or Name</label>
+                    <input type="text" name="code" id="code"
+                           value="{{ selected_code }}"
+                           placeholder="Search code or name">
+                </div>
+
+                <div class="filter-group">
+                    <label for="category">Budget Category</label>
+                    <select name="category" id="category">
+                        <option value="">All Categories</option>
+                        {% for value, label in categories %}
+                            <option value="{{ value }}"
+                                {% if selected_category == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="programme">Programme</label>
+                    <select name="programme" id="programme">
+                        <option value="">All Programmes</option>
+                        {% for programme in programmes %}
+                            <option value="{{ programme.id }}"
+                                {% if selected_programme == programme.id|stringformat:"s" %}selected{% endif %}>
+                                {{ programme.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="funding">Funding Source</label>
+                    <select name="funding" id="funding">
+                        <option value="">All Funding Sources</option>
+                        {% for source in funding_sources %}
+                            <option value="{{ source.id }}"
+                                {% if selected_funding == source.id|stringformat:"s" %}selected{% endif %}>
+                                {{ source.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-actions">
+    <button type="submit" class="btn-primary">
+        Generate Report
+    </button>
+
+    <button type="submit"
+            name="export"
+            value="csv"
+            class="btn-secondary">
+        Export CSV
+    </button>
+
+    <button type="submit"
+            name="export"
+            value="xlsx"
+            class="btn-secondary">
+        Export Excel
+    </button>
+
+    <a href="{% url 'budget_report' %}" class="btn-secondary">
+        Reset
+    </a>
+</div>
+
+            </form>
+
+            <p class="report-note">
+                Reporting period: Annual. Monthly and quarterly reporting
+                are not yet available for this source dataset.
+            </p>
+
+        </section>
+
+        <section class="content-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Budget Summary</h2>
+                    <p>Fiscal year {{ selected_year|default:"Not selected" }}</p>
+                </div>
+                <span>{{ record_count|intcomma }} records</span>
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <span>Approved Expenditure (Calculated)</span>
+                    <h2>₦{{ expenditure_total|floatformat:2|intcomma }}</h2>
+                </div>
+
+                {% if official_approved_budget %}
+                <div class="stat-card">
+                    <span>Official FY2026 Approved Budget</span>
+                    <h2>?{{ official_approved_budget|floatformat:2|intcomma }}</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Budget Rounding Difference</span>
+                    <h2>?{{ budget_rounding_difference|floatformat:2|intcomma }}</h2>
+                    <p>
+                        Reconciliation difference arising from rounding
+                        individual personnel allocations to two decimal places.
+                    </p>
+                </div>
+                {% endif %}
+
+                <div class="stat-card">
+                    <span>Total Budget Receipts</span>
+                    <h2>₦{{ receipts_total|floatformat:2|intcomma }}</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Personnel Expenditure</span>
+                    <h2>₦{{ category_totals.PERSONNEL.amount|floatformat:2|intcomma }}</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Overhead Expenditure</span>
+                    <h2>₦{{ category_totals.OVERHEAD.amount|floatformat:2|intcomma }}</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Capital Expenditure</span>
+                    <h2>₦{{ category_totals.CAPITAL_EXPENDITURE.amount|floatformat:2|intcomma }}</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Recurrent Revenue</span>
+                    <h2>₦{{ category_totals.REVENUE.amount|floatformat:2|intcomma }}</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Capital Receipts</span>
+                    <h2>₦{{ category_totals.CAPITAL_RECEIPTS.amount|floatformat:2|intcomma }}</h2>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="content-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>MDA Budget Breakdown</h2>
+                    <p>Approved budget records grouped by Ministry, Department and Agency.</p>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>MDA Code</th>
+                            <th>MDA Name</th>
+                            <th>Total Allocation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in mda_page_obj %}
+                        <tr>
+                            <td>{{ item.mda__code }}</td>
+                            <td>{{ item.mda__name }}</td>
+                            <td>₦{{ item.total_amount|floatformat:2|intcomma }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3">No MDA records found for these filters.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+                        <div class="table-summary">
+                {% if mda_count > 0 %}
+                    Showing {{ mda_page_obj.start_index }}–{{ mda_page_obj.end_index }}
+                    of {{ mda_count }} MDAs
+                {% else %}
+                    No MDAs found.
+                {% endif %}
+            </div>
+
+            {% if mda_page_obj.has_other_pages %}
+            <div class="pagination">
+
+                <span>
+                    Page {{ mda_page_obj.number }}
+                    of {{ mda_page_obj.paginator.num_pages }}
+                </span>
+
+                <div class="pagination-actions">
+                    {% if mda_page_obj.has_previous %}
+                        <a href="?{% if request.GET.urlencode %}{{ request.GET.urlencode }}&{% endif %}mda_page={{ mda_page_obj.previous_page_number }}">
+                            Previous
+                        </a>
+                    {% endif %}
+
+                    {% if mda_page_obj.has_next %}
+                        <a href="?{% if request.GET.urlencode %}{{ request.GET.urlencode }}&{% endif %}mda_page={{ mda_page_obj.next_page_number }}">
+                            Next
+                        </a>
+                    {% endif %}
+                </div>
+
+            </div>
+            {% endif %}
+
+        </section>
+
+        <section class="content-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Budget Record Details</h2>
+                    <p>Detailed records matching your selected filters.</p>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>MDA</th>
+                            <th>Economic Code</th>
+                            <th>Economic Description</th>
+                            <th>Category</th>
+                            <th>Programme</th>
+                            <th>Funding Source</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in page_obj %}
+                        <tr>
+                            <td>{{ record.mda.name|default:"Statewide" }}</td>
+                            <td>{{ record.economic_code.code|default:"—" }}</td>
+                            <td>{{ record.economic_code.name|default:record.source_description|default:"—" }}</td>
+                            <td>{{ record.get_record_category_display }}</td>
+                            <td>{{ record.programme.name|default:"—" }}</td>
+                            <td>{{ record.funding_source.name|default:"—" }}</td>
+                            <td>₦{{ record.amount|floatformat:2|intcomma }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7">No budget records match these filters.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if page_obj.has_other_pages %}
+            <div class="pagination">
+
+                {% if page_obj.has_previous %}
+                    <a href="?{% if request.GET.urlencode %}{{ request.GET.urlencode }}&{% endif %}page={{ page_obj.previous_page_number }}">
+                        Previous
+                    </a>
+                {% endif %}
+
+                <span>
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a href="?{% if request.GET.urlencode %}{{ request.GET.urlencode }}&{% endif %}page={{ page_obj.next_page_number }}">
+                        Next
+                    </a>
+                {% endif %}
+
+            </div>
+            {% endif %}
+
+        </section>
+
+    </main>
+</div>
+{% endblock %}

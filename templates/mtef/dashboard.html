@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}MTEF Planning | Zamfara State{% endblock %}
+{% block content %}
+<div class="app-shell">
+    {% include 'core/_workspace_sidebar.html' %}
+    <main class="main-content">
+        <header class="topbar"><button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation">&#9776;</button><div><h2>MTEF Planning Workspace</h2><p>Medium-Term Expenditure Framework management</p></div><div class="topbar-right"><span class="status-dot"></span><span>Connected to local database</span></div></header>
+        <section class="page-header"><div><span class="eyebrow">FISCAL PLANNING</span><h1>Medium-Term Expenditure Framework</h1><p>Manage three-year planning periods, macroeconomic assumptions, revenue projections, expenditure ceilings and supporting documents.</p></div><div class="page-header-actions"><a class="btn-secondary" href="{% url 'mtef:public_documents' %}">Public MTEF Documents</a><a class="btn-primary" href="{% url 'mtef:create_framework' %}">Create MTEF Period</a></div></section>
+        <div class="stats-grid workspace-stats-grid">
+            <article class="stat-card workspace-stat-card"><span class="workspace-stat-label">Planning periods</span><strong>{{ total_frameworks|intcomma }}</strong></article>
+            <article class="stat-card workspace-stat-card"><span class="workspace-stat-label">Draft</span><strong>{{ draft_frameworks|intcomma }}</strong></article>
+            <article class="stat-card workspace-stat-card"><span class="workspace-stat-label">Under review</span><strong>{{ review_frameworks|intcomma }}</strong></article>
+            <article class="stat-card workspace-stat-card"><span class="workspace-stat-label">Approved</span><strong>{{ approved_frameworks|intcomma }}</strong></article>
+        </div>
+        <section class="content-section"><div class="section-heading"><div><h2>MTEF Planning Periods</h2><p>Open a period to manage its fiscal planning information and attached documents.</p></div></div>
+            <div class="mtef-framework-grid">
+            {% for framework in frameworks %}
+                <article class="mtef-framework-card"><div class="mtef-card-top"><span class="eyebrow">{{ framework.start_year }}–{{ framework.end_year }}</span><span class="status-label">{{ framework.get_status_display }}</span></div><h3>{{ framework.title }}</h3><p>{{ framework.fiscal_strategy|default:'Fiscal strategy has not yet been entered.'|truncatechars:150 }}</p><div class="mtef-card-meta"><span>{{ framework.documents.count }} document{{ framework.documents.count|pluralize }}</span><span>Updated {{ framework.updated_at|date:'d M Y' }}</span></div><a class="btn-secondary" href="{% url 'mtef:framework_detail' framework.pk %}">Open planning period</a></article>
+            {% empty %}<div class="empty-state"><p>No MTEF planning periods have been created yet.</p></div>{% endfor %}
+            </div>
+        </section>
+    </main>
+</div>
+<script>document.addEventListener('DOMContentLoaded',function(){const t=document.getElementById('menuToggle'),s=document.getElementById('sidebar');if(t&&s)t.addEventListener('click',()=>s.classList.toggle('open'));});</script>
+{% endblock %}

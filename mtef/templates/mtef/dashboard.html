@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+
+{% block title %}
+MTEF Planning | Zamfara OPEN BUDGET AND MTEF
+{% endblock %}
+
+{% block content %}
+
+<div class="app-shell">
+
+    {% include 'core/_workspace_sidebar.html' %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Open navigation"
+            >&#9776;</button>
+
+            <div>
+                <h2>MTEF Planning</h2>
+                <p>Medium-Term Expenditure Framework Management</p>
+            </div>
+
+            <div class="topbar-right">
+                <span class="status-dot"></span>
+                <span>Live database</span>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <div>
+                <span class="eyebrow">
+                    MEDIUM-TERM FISCAL PLANNING
+                </span>
+
+                <h1>Medium-Term Expenditure Framework</h1>
+
+                <p>
+                    Zamfara State Ministry of Budget and Planning.
+                    Manage three-year fiscal planning frameworks,
+                    macroeconomic assumptions, revenue projections
+                    and expenditure ceilings.
+                </p>
+            </div>
+        </section>
+
+        <section class="stats-grid">
+
+            <article class="stat-card">
+                <span>Total Frameworks</span>
+                <h2>{{ total_frameworks }}</h2>
+                <small>All MTEF planning periods</small>
+            </article>
+
+            <article class="stat-card">
+                <span>Draft Frameworks</span>
+                <h2>{{ draft_frameworks }}</h2>
+                <small>Frameworks under preparation</small>
+            </article>
+
+            <article class="stat-card">
+                <span>Under Review</span>
+                <h2>{{ review_frameworks }}</h2>
+                <small>Awaiting review or approval</small>
+            </article>
+
+            <article class="stat-card">
+                <span>Approved Frameworks</span>
+                <h2>{{ approved_frameworks }}</h2>
+                <small>Approved planning frameworks</small>
+            </article>
+
+        </section>
+
+        <section class="panel" style="margin-top: 25px;">
+
+            <div style="
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+">
+
+    <h2 style="margin: 0;">
+        Three-Year MTEF Planning Frameworks
+    </h2>
+
+    {% if perms.mtef.add_mtefframework %}
+        <a
+            href="{% url 'mtef:create_framework' %}"
+            style="
+                display: inline-block;
+                background: #123b30;
+                color: #ffffff;
+                padding: 12px 20px;
+                border-radius: 6px;
+                text-decoration: none;
+                font-weight: 600;
+            "
+        >
+            + Create New MTEF Framework
+        </a>
+    {% endif %}
+
+</div>
+
+            <div style="overflow-x: auto; margin-top: 20px;">
+
+                <table style="width: 100%; border-collapse: collapse;">
+
+                    <thead>
+                        <tr>
+                            <th>Framework Title</th>
+                            <th>Start Year</th>
+                            <th>End Year</th>
+                            <th>Status</th>
+                            <th>Created By</th>
+                            <th>Date Created</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for framework in frameworks %}
+
+                        <tr>
+                            <td><a href="{% url 'mtef:framework_detail' framework.pk %}" style="color: #123b30; font-weight: 600; text-decoration: underline;">{{ framework.title }}</a></td>
+                            <td>{{ framework.start_year }}</td>
+                            <td>{{ framework.end_year }}</td>
+                            <td>
+                                {{ framework.get_status_display }}
+                            </td>
+                            <td>
+                                {{ framework.created_by.username }}
+                            </td>
+                            <td>
+                                {{ framework.created_at|date:"d M Y" }}
+                            </td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="6"
+                                style="text-align:center; padding:30px;">
+                                No MTEF framework has been created yet.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const toggle = document.getElementById("menuToggle");
+    const sidebar = document.getElementById("sidebar");
+
+    if (toggle && sidebar) {
+        toggle.addEventListener("click", function () {
+            sidebar.classList.toggle("sidebar-open");
+        });
+
+        document.addEventListener("click", function (event) {
+            if (
+                window.innerWidth <= 850 &&
+                !sidebar.contains(event.target) &&
+                !toggle.contains(event.target)
+            ) {
+                sidebar.classList.remove("sidebar-open");
+            }
+        });
+    }
+});
+</script>
+
+{% endblock %}

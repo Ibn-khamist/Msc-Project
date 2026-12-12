@@ -1,0 +1,680 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+
+{% block title %}Dashboard | Zamfara OPEN BUDGET AND MTEF{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+    {% include 'core/_workspace_sidebar.html' %}
+
+    <main class="main-content">
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle" type="button"
+                    aria-label="Open navigation">&#9776;</button>
+            <div>
+                <h2>Overview Dashboard</h2>
+                <p>Statewide budget and medium-term fiscal overview</p>
+            </div>
+            <div class="topbar-right">
+                <span class="status-dot"></span>
+                <span>Live database</span>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <div>
+                <span class="eyebrow">FISCAL MANAGEMENT PLATFORM</span>
+                <h1>Welcome, {{ request.user.username }}</h1>
+                <p>
+                    Review approved budget allocations, compare MDAs and
+                    explore institutional budget details.
+                </p>
+            </div>
+
+            <form method="GET" class="year-filter">
+                <label for="yearSelect">Fiscal year</label>
+                <select name="year" id="yearSelect" onchange="this.form.submit()">
+                    {% for year in year_options %}
+                        <option value="{{ year.year }}"
+                            {% if selected_year and selected_year.year == year.year %}selected{% endif %}>
+                            {{ year.year }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </form>
+        </section>
+
+        {% if not selected_year %}
+            <div class="notice notice-warning">
+                No fiscal year is available. Add a fiscal year and import an
+                approved budget before viewing financial analytics.
+            </div>
+        {% endif %}
+
+        <section class="stats-grid">
+            <article class="stat-card">
+                <div class="stat-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2"/>
+            <path d="M3 10h18M7 15h3M16 14h1"/>
+        </svg></div>
+                <span>Approved Expenditure</span>
+                <h2>&#8358;{{ state_totals.expenditure|floatformat:2|intcomma }}</h2>
+                <small>Personnel + overhead + capital</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon green"><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 17l6-6 4 4 8-9"/>
+            <path d="M14 6h7v7"/>
+        </svg></div>
+                <span>Total Budget Receipts</span>
+                <h2>&#8358;{{ state_totals.receipts|floatformat:2|intcomma }}</h2>
+                <small>Revenue + capital receipts</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon purple"><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 3h8l5 5v13H6z"/>
+            <path d="M14 3v6h5M9 13h7M9 17h7"/>
+        </svg></div>
+                <span>Approved Budget Records</span>
+                <h2>{{ budget_record_count }}</h2>
+                <small>Imported approved entries</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon orange"><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 21h18M5 21V7l7-4 7 4v14"/>
+            <path d="M9 10h.01M15 10h.01M9 15h.01M15 15h.01M10 21v-4h4v4"/>
+        </svg></div>
+                <span>Registered MDAs</span>
+                <h2>{{ total_mdas }}</h2>
+                <small>{{ mdas_with_budget }} with budget records</small>
+            </article>
+        </section>
+
+        <section class="stats-grid secondary-stats">
+            <div class="mini-stat">
+                <span>Personnel Expenditure</span>
+                <strong>&#8358;{{ state_totals.personnel|floatformat:2|intcomma }}</strong>
+            </div>
+            <div class="mini-stat">
+                <span>Overhead Expenditure</span>
+                <strong>&#8358;{{ state_totals.overhead|floatformat:2|intcomma }}</strong>
+            </div>
+            <div class="mini-stat">
+                <span>Capital Expenditure</span>
+                <strong>&#8358;{{ state_totals.capital|floatformat:2|intcomma }}</strong>
+            </div>
+            <div class="mini-stat">
+                <span>MDAs Without Budget Records</span>
+                <strong>{{ mdas_without_budget }}</strong>
+            </div>
+        </section>
+
+        <!-- ZAMFARA_DASHBOARD_MODULE_DIRECTORY_V1 -->
+        <section class="dashboard-module-directory" id="system-module-directory" aria-labelledby="module-directory-title">
+            <div class="module-directory-heading">
+                <div>
+                    <span class="eyebrow">SYSTEM NAVIGATION</span>
+                    <h2 id="module-directory-title">Explore all system modules</h2>
+                    <p>Open each workspace, management area, report and public portal from this dashboard.</p>
+                </div>
+                <div class="module-directory-actions">
+                    {% if can_manage_imports %}
+                        <a class="module-action-primary" href="/imports/upload/">＋ Upload new budget</a>
+                    {% endif %}
+                    {% if perms.mtef.add_mtefframework %}
+                        <a class="module-action-secondary" href="/mtef/create/">＋ New MTEF period</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="module-directory-groups">
+                <section class="module-group" aria-labelledby="module-budget-title">
+                    <div class="module-group-heading">
+                        <span class="module-group-icon">▤</span>
+                        <div><h3 id="module-budget-title">Budget and data management</h3><p>Browse annual budgets, institutions and imported financial records.</p></div>
+                    </div>
+                    <div class="module-link-grid">
+                        {% if can_view_workspace_data %}
+                            <a class="module-link-card" href="/#mda-budget-section"><span class="module-card-icon">▦</span><span class="module-card-copy"><strong>MDA Budget Overview</strong><small>Review statewide allocations by institution</small></span><span class="module-card-arrow">→</span></a>
+                        {% endif %}
+                        {% if can_view_import_batches %}
+                            <a class="module-link-card" href="/imports/"><span class="module-card-icon">⇧</span><span class="module-card-copy"><strong>Data Imports</strong><small>Inspect uploaded batches and their status</small></span><span class="module-card-arrow">→</span></a>
+                        {% endif %}
+                        {% if can_manage_imports %}
+                            <a class="module-link-card" href="/imports/upload/"><span class="module-card-icon">＋</span><span class="module-card-copy"><strong>Upload New Budget</strong><small>Select, inspect and stage a workbook</small></span><span class="module-card-arrow">→</span></a>
+                        {% endif %}
+                        {% if can_view_financial_records %}
+                            <a class="module-link-card" href="/financial-records/"><span class="module-card-icon">▣</span><span class="module-card-copy"><strong>Financial Records</strong><small>Search approved and recorded transactions</small></span><span class="module-card-arrow">→</span></a>
+                        {% endif %}
+                        {% if can_view_mda_directory %}
+                            <a class="module-link-card" href="/mdas/"><span class="module-card-icon">▥</span><span class="module-card-copy"><strong>MDA Directory</strong><small>Browse ministries, departments and agencies</small></span><span class="module-card-arrow">→</span></a>
+                        {% endif %}
+                        {% if can_view_fiscal_years %}
+                            <a class="module-link-card" href="/fiscal-years/"><span class="module-card-icon">▦</span><span class="module-card-copy"><strong>Fiscal Years</strong><small>View and manage available budget years</small></span><span class="module-card-arrow">→</span></a>
+                            <a class="module-link-card" href="/fiscal-years/add/"><span class="module-card-icon">＋</span><span class="module-card-copy"><strong>Add Fiscal Year</strong><small>Create a new fiscal-year register entry</small></span><span class="module-card-arrow">→</span></a>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <section class="module-group" aria-labelledby="module-mtef-title">
+                    <div class="module-group-heading">
+                        <span class="module-group-icon">▧</span>
+                        <div><h3 id="module-mtef-title">Medium-term planning</h3><p>Access planning periods, assumptions, projections and source schedules.</p></div>
+                    </div>
+                    <div class="module-link-grid">
+                        <a class="module-link-card" href="/mtef/"><span class="module-card-icon">▧</span><span class="module-card-copy"><strong>MTEF Planning Periods</strong><small>Open 2025–2027, 2026–2028 and 2027–2029</small></span><span class="module-card-arrow">→</span></a>
+                        {% if perms.mtef.add_mtefframework %}
+                            <a class="module-link-card" href="/mtef/create/"><span class="module-card-icon">＋</span><span class="module-card-copy"><strong>Create MTEF Framework</strong><small>Start a new three-year planning period</small></span><span class="module-card-arrow">→</span></a>
+                        {% endif %}
+                    </div>
+                </section>
+
+                {% if can_view_reports %}
+                <section class="module-group" aria-labelledby="module-analysis-title">
+                    <div class="module-group-heading">
+                        <span class="module-group-icon">⌁</span>
+                        <div><h3 id="module-analysis-title">Analysis and reporting</h3><p>Review budget summaries, comparisons and downloadable reports.</p></div>
+                    </div>
+                    <div class="module-link-grid">
+                        {% if can_view_reports %}
+                            <a class="module-link-card" href="/reports/"><span class="module-card-icon">⌁</span><span class="module-card-copy"><strong>Budget Reports</strong><small>Analyse expenditure, revenue and MDA totals</small></span><span class="module-card-arrow">→</span></a>
+                        {% endif %}
+                    </div>
+                </section>
+                {% endif %}
+
+                {% if can_manage_publications or can_view_audit_logs or can_manage_users or can_access_admin %}
+                <section class="module-group" aria-labelledby="module-governance-title">
+                    <div class="module-group-heading">
+                        <span class="module-group-icon">▣</span>
+                        <div><h3 id="module-governance-title">Governance and administration</h3><p>Manage publication workflow, access, accountability and system administration.</p></div>
+                    </div>
+                    <div class="module-link-grid">
+                        {% if can_manage_publications %}
+                            <a class="module-link-card" href="/governance/publications/"><span class="module-card-icon">▤</span><span class="module-card-copy"><strong>Publications</strong><small>Manage budget publication records and documents</small></span><span class="module-card-arrow">→</span></a>
+                            <a class="module-link-card" href="/governance/publications/create/"><span class="module-card-icon">＋</span><span class="module-card-copy"><strong>Create Publication</strong><small>Register a publication for review</small></span><span class="module-card-arrow">→</span></a>
+                        {% endif %}
+                        {% if can_view_audit_logs %}
+                            <a class="module-link-card" href="/audit-logs/"><span class="module-card-icon">◷</span><span class="module-card-copy"><strong>Audit and Activity</strong><small>Inspect recorded administrative actions</small></span><span class="module-card-arrow">→</span></a>
+                        {% endif %}
+                        {% if can_manage_users %}
+                            <a class="module-link-card" href="/users/"><span class="module-card-icon">♙</span><span class="module-card-copy"><strong>Users and Permissions</strong><small>Manage accounts and application roles</small></span><span class="module-card-arrow">→</span></a>
+                        {% endif %}
+                        {% if can_access_admin %}
+                            <a class="module-link-card" href="/admin/"><span class="module-card-icon">⚙</span><span class="module-card-copy"><strong>Django Administration</strong><small>Access registered administrative models</small></span><span class="module-card-arrow">→</span></a>
+                        {% endif %}
+                    </div>
+                </section>
+                {% endif %}
+
+                <section class="module-group module-group-public" aria-labelledby="module-public-title">
+                    <div class="module-group-heading">
+                        <span class="module-group-icon">◎</span>
+                        <div><h3 id="module-public-title">Public access</h3><p>Preview the information and documents available to public visitors.</p></div>
+                    </div>
+                    <div class="module-link-grid">
+                        <a class="module-link-card" href="/governance/public/"><span class="module-card-icon">◉</span><span class="module-card-copy"><strong>Public Budget Portal</strong><small>Browse published annual budgets and PDF documents</small></span><span class="module-card-arrow">→</span></a>
+                        <a class="module-link-card" href="/mtef/public/"><span class="module-card-icon">▧</span><span class="module-card-copy"><strong>Public MTEF Documents</strong><small>Browse released MTEF, EFU-FSP-BPS source files</small></span><span class="module-card-arrow">→</span></a>
+                    </div>
+                </section>
+            </div>
+        </section>
+        <!-- END ZAMFARA_DASHBOARD_MODULE_DIRECTORY_V1 -->
+
+        <section class="content-grid analytics-grid">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Statewide Expenditure Composition</h3>
+                        <p>Approved expenditure by category</p>
+                    </div>
+                    <span class="live-label">LIVE DATA</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="expenditureChart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Budget Receipts Composition</h3>
+                        <p>Revenue and capital receipts</p>
+                    </div>
+                </div>
+                <div class="chart-container chart-small">
+                    <canvas id="receiptsChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel chart-panel">
+            <div class="panel-heading">
+                <div>
+                    <h3>Top 10 MDAs by Approved Expenditure</h3>
+                    <p>Comparison of institutional expenditure allocations</p>
+                </div>
+                <span class="live-label">TOP 10</span>
+            </div>
+            <div class="chart-container chart-wide">
+                <canvas id="mdaComparisonChart"></canvas>
+            </div>
+        </section>
+
+        <section class="panel mda-table-panel" id="mda-budget-section">
+            <div class="panel-heading">
+                <div>
+                    <h3>Statewide MDA Budget Allocation</h3>
+                    <p>
+                        All {{ total_mdas }} registered ministries, departments
+                        and agencies for
+                        {% if selected_year %}{{ selected_year.year }}{% else %}the selected year{% endif %}
+                    </p>
+                </div>
+                <span class="live-label">MDA REGISTER</span>
+            </div>
+
+            <form method="GET" class="filter-toolbar" id="mdaFilterForm">
+                {% if selected_year %}
+                    <input type="hidden" name="year" value="{{ selected_year.year }}">
+                {% endif %}
+
+                <div class="filter-search">
+                    <label for="mdaSearch">Search MDA</label>
+                    <input type="search" name="q" id="mdaSearch"
+                           placeholder="Search by MDA name or code..."
+                           value="{{ search_query }}">
+                </div>
+
+                <div class="filter-status">
+                    <label for="statusFilter">Budget status</label>
+                    <select name="status" id="statusFilter">
+                        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All MDAs</option>
+                        <option value="with_data" {% if status_filter == 'with_data' %}selected{% endif %}>With budget records</option>
+                        <option value="no_data" {% if status_filter == 'no_data' %}selected{% endif %}>No budget records</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="filter-button">Apply filters</button>
+                <a class="reset-button"
+                   href="{% url 'dashboard' %}{% if selected_year %}?year={{ selected_year.year }}{% endif %}">
+                    Reset
+                </a>
+            </form>
+
+            <div class="table-summary">
+                Showing {{ page_obj.start_index }}&ndash;{{ page_obj.end_index }}
+                of {{ page_obj.paginator.count }} matching MDAs
+            </div>
+
+            <div class="table-responsive">
+                <table class="budget-table">
+                    <thead>
+                        <tr>
+                            <th>MDA Code</th>
+                            <th>MDA Name</th>
+                            <th>Personnel</th>
+                            <th>Overhead</th>
+                            <th>Capital Expenditure</th>
+                            <th>Total Expenditure</th>
+                            <th>Recurrent Revenue</th>
+                            <th>Capital Receipts</th>
+                            <th>Total Receipts</th>
+                            <th>Budget Share</th>
+                            <th>Data Status</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in mda_rows %}
+                            <tr>
+                                <td class="code-cell">{{ item.code }}</td>
+                                <td class="mda-name-cell">{{ item.name }}</td>
+                                <td>
+                                    {% if item.has_budget_data %}
+                                        &#8358;{{ item.personnel_total|floatformat:2|intcomma }}
+                                    {% else %}&mdash;{% endif %}
+                                </td>
+                                <td>
+                                    {% if item.has_budget_data %}
+                                        &#8358;{{ item.overhead_total|floatformat:2|intcomma }}
+                                    {% else %}&mdash;{% endif %}
+                                </td>
+                                <td>
+                                    {% if item.has_budget_data %}
+                                        &#8358;{{ item.capital_total|floatformat:2|intcomma }}
+                                    {% else %}&mdash;{% endif %}
+                                </td>
+                                <td class="amount-cell">
+                                    {% if item.has_budget_data %}
+                                        &#8358;{{ item.total_expenditure|floatformat:2|intcomma }}
+                                    {% else %}&mdash;{% endif %}
+                                </td>
+
+                                <td>
+                                    {% if item.has_budget_data %}
+                                        &#8358;{{ item.revenue_total|floatformat:2|intcomma }}
+                                    {% else %}&mdash;{% endif %}
+                                </td>
+                                <td>
+                                    {% if item.has_budget_data %}
+                                        &#8358;{{ item.capital_receipts_total|floatformat:2|intcomma }}
+                                    {% else %}&mdash;{% endif %}
+                                </td>
+                                <td class="amount-cell">
+                                    {% if item.has_budget_data %}
+                                        &#8358;{{ item.total_receipts|floatformat:2|intcomma }}
+                                    {% else %}&mdash;{% endif %}
+                                </td>
+<td>
+                                    {% if item.has_budget_data %}
+                                        {{ item.budget_share|floatformat:2|intcomma }}%
+                                    {% else %}&mdash;{% endif %}
+                                </td>
+                                <td>
+                                    {% if item.has_budget_data %}
+                                        <span class="data-status status-available">Available</span>
+                                    {% else %}
+                                        <span class="data-status status-missing">No budget data</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a class="detail-link"
+                                       href="{% url 'mda_detail' item.id %}?year={% if selected_year %}{{ selected_year.year }}{% endif %}">
+                                        View details &rarr;
+                                    </a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="12" class="empty-table">
+                                    No MDAs match the current search and filters.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if page_obj.has_other_pages %}
+                <nav class="pagination" aria-label="MDA table pages">
+                    <div>
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </div>
+                    <div class="pagination-actions">
+                        {% if page_obj.has_previous %}
+                            <a href="?year={{ selected_year.year }}&q={{ search_query|urlencode }}&status={{ status_filter }}&page={{ page_obj.previous_page_number }}">Previous</a>
+                        {% endif %}
+                        {% if page_obj.has_next %}
+                            <a href="?year={{ selected_year.year }}&q={{ search_query|urlencode }}&status={{ status_filter }}&page={{ page_obj.next_page_number }}">Next</a>
+                        {% endif %}
+                    </div>
+                </nav>
+            {% endif %}
+        </section>
+
+        <section class="content-grid bottom-grid">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Recent Data Imports</h3>
+                        <p>Latest uploaded budget and MTEF workbooks</p>
+                    </div>
+                    {% if can_manage_imports %}<div class="page-header-actions"><a href="{% url 'budget_upload' %}" class="btn-primary">Upload new budget</a><a href="{% url 'import_batch_list' %}">View all &rarr;</a></div>{% endif %}
+                </div>
+
+                {% for item in recent_imports %}
+                    <div class="activity-row">
+                        <div>
+                            <strong>{{ item.title }}</strong>
+                            <small>{{ item.get_source_type_display }} &middot; {{ item.created_at|date:"d M Y, H:i" }}</small>
+                        </div>
+                        <span class="status-label">{{ item.get_status_display }}</span>
+                    </div>
+                {% empty %}
+                    <div class="empty-state">
+                        <p>No workbooks have been imported yet.</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Recent Activities</h3>
+                        <p>System audit history</p>
+                    </div>
+                    {% if can_view_audit_logs %}<a href="{% url 'audit_log_list' %}">View all &rarr;</a>{% endif %}
+                </div>
+
+                {% for item in recent_activities %}
+                    <div class="activity-row">
+                        <div>
+                            <strong>{{ item.get_action_display }}</strong>
+                            <small>{{ item.description|truncatechars:65 }}</small>
+                        </div>
+                        <span class="activity-time">{{ item.created_at|date:"H:i" }}</span>
+                    </div>
+                {% empty %}
+                    <div class="empty-state">
+                        <p>No recorded activities yet.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <footer class="footer">
+            Zamfara State Open Budget & MTEF Data Warehouse
+            <span>Fiscal year {% if selected_year %}{{ selected_year.year }}{% endif %}</span>
+        </footer>
+    </main>
+</div>
+
+{{ dashboard_charts|json_script:"dashboard-chart-data" }}
+
+
+<script>
+(function () {
+    "use strict";
+
+    function initializeDashboardCharts() {
+        const dataElement = document.getElementById("dashboard-chart-data");
+
+        if (!dataElement) {
+            console.error("MTEF: Dashboard chart data element is missing.");
+            return;
+        }
+
+        if (typeof window.Chart !== "function") {
+            console.error("MTEF: Chart.js did not load.");
+            return;
+        }
+
+        const data = JSON.parse(dataElement.textContent);
+
+        const naira = value =>
+            "\u20A6" + Number(value).toLocaleString("en-NG", {
+                maximumFractionDigits: 2
+            });
+
+        const legendOptions = {
+            position: "bottom",
+            labels: {
+                usePointStyle: true,
+                padding: 18,
+                font: {
+                    family: "DM Sans",
+                    size: 11
+                }
+            }
+        };
+
+        function createChart(canvasId, configuration) {
+            const canvas = document.getElementById(canvasId);
+
+            if (!canvas) {
+                console.error("MTEF: Canvas not found:", canvasId);
+                return;
+            }
+
+            const previousChart = Chart.getChart(canvas);
+
+            if (previousChart) {
+                previousChart.destroy();
+            }
+
+            new Chart(canvas, configuration);
+
+            console.info("MTEF: Chart initialized:", canvasId);
+        }
+
+        createChart("expenditureChart", {
+            type: "doughnut",
+            data: {
+                labels: data.expenditure_labels,
+                datasets: [{
+                    data: data.expenditure_values.map(Number),
+                    backgroundColor: ["#3157c8", "#17a477", "#e3a13b"],
+                    borderWidth: 0,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "65%",
+                plugins: {
+                    legend: legendOptions,
+                    tooltip: {
+                        callbacks: {
+                            label: context =>
+                                context.label + ": " + naira(context.raw)
+                        }
+                    }
+                }
+            }
+        });
+
+        createChart("receiptsChart", {
+            type: "pie",
+            data: {
+                labels: data.receipt_labels,
+                datasets: [{
+                    data: data.receipt_values.map(Number),
+                    backgroundColor: ["#3157c8", "#e3a13b"],
+                    borderWidth: 0,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: legendOptions,
+                    tooltip: {
+                        callbacks: {
+                            label: context =>
+                                context.label + ": " + naira(context.raw)
+                        }
+                    }
+                }
+            }
+        });
+
+        createChart("mdaComparisonChart", {
+            type: "bar",
+            data: {
+                labels: data.mda_labels,
+                datasets: [{
+                    label: "Approved expenditure",
+                    data: data.mda_values.map(Number),
+                    backgroundColor: "#3157c8",
+                    borderRadius: 6,
+                    maxBarThickness: 24
+                }]
+            },
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: context => naira(context.raw)
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: value => naira(value),
+                            font: { size: 10 }
+                        },
+                        grid: { color: "#edf0f5" }
+                    },
+                    y: {
+                        ticks: {
+                            font: { size: 10 }
+                        },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    }
+
+    // The script is already below the dashboard HTML.
+    // Initialize immediately rather than waiting for DOMContentLoaded.
+    try {
+        initializeDashboardCharts();
+    } catch (error) {
+        console.error("MTEF dashboard chart initialization failed:", error);
+    }
+
+    // Mobile navigation.
+    const toggle = document.getElementById("menuToggle");
+    const sidebar = document.getElementById("sidebar");
+
+    if (toggle && sidebar) {
+        toggle.addEventListener("click", function (event) {
+            event.stopPropagation();
+            sidebar.classList.toggle("sidebar-open");
+        });
+
+        document.addEventListener("click", function (event) {
+            if (
+                window.innerWidth <= 850 &&
+                !sidebar.contains(event.target) &&
+                !toggle.contains(event.target)
+            ) {
+                sidebar.classList.remove("sidebar-open");
+            }
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                sidebar.classList.remove("sidebar-open");
+            }
+        });
+    }
+
+    const statusSelect = document.getElementById("statusFilter");
+    const filterForm = document.getElementById("mdaFilterForm");
+
+    if (statusSelect && filterForm) {
+        statusSelect.addEventListener("change", function () {
+            filterForm.submit();
+        });
+    }
+})();
+</script>
+
+{% endblock %}

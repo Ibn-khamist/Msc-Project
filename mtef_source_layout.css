@@ -1,0 +1,243 @@
+/* ZAMFARA MTEF SOURCE DATA, DOCUMENT ACTIONS & PAGE LAYOUT */
+.app-shell .main-content {
+    min-width: 0;
+}
+
+.app-shell .main-content > section.panel {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* Supporting documents and their Make public actions */
+.app-shell .main-content form button,
+.app-shell .main-content form input[type="submit"],
+.app-shell .main-content a.btn-primary,
+.app-shell .main-content a.button,
+.app-shell .main-content button.btn-primary,
+.app-shell .main-content button.button {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    margin: 5px 5px 7px 0;
+    padding: 9px 15px !important;
+    border: 1px solid #23489f !important;
+    border-radius: 9px !important;
+    background: linear-gradient(115deg, #3157c8, #25469f) !important;
+    color: #fff !important;
+    font: inherit;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    line-height: 1.35;
+    text-decoration: none !important;
+    box-shadow: 0 4px 12px rgba(37, 70, 159, .15);
+    cursor: pointer;
+    transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+}
+
+.app-shell .main-content form button:hover,
+.app-shell .main-content form input[type="submit"]:hover,
+.app-shell .main-content a.btn-primary:hover,
+.app-shell .main-content a.button:hover,
+.app-shell .main-content button.btn-primary:hover,
+.app-shell .main-content button.button:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.04);
+    box-shadow: 0 6px 15px rgba(37, 70, 159, .2);
+}
+
+/* Official source data panels */
+.app-shell .main-content .mtef-source-data-panel {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 22px 0 26px !important;
+    padding: clamp(17px, 2vw, 25px) !important;
+    overflow: hidden;
+    border: 1px solid #dfe6f1 !important;
+    border-radius: 15px !important;
+    background: #fff !important;
+    box-shadow: 0 7px 23px rgba(31, 50, 84, .065) !important;
+    color: #263650;
+}
+
+.app-shell .main-content .mtef-source-data-panel h2 {
+    margin: 0 0 13px !important;
+    padding: 0 0 12px;
+    border-bottom: 1px solid #e8edf5;
+    color: #1d2b45 !important;
+    font-size: clamp(16px, 1.4vw, 19px) !important;
+    font-weight: 800 !important;
+    line-height: 1.4;
+}
+
+.app-shell .main-content .mtef-source-data-panel h3 {
+    margin: 23px 0 11px !important;
+    color: #304767 !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    line-height: 1.45;
+}
+
+.app-shell .main-content .mtef-source-data-panel h4 {
+    margin: 18px 0 9px !important;
+    color: #3d5272 !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+}
+
+.app-shell .main-content .mtef-source-data-panel p {
+    margin: 8px 0 13px !important;
+    color: #64748b !important;
+    font-size: 12px !important;
+    line-height: 1.75 !important;
+    overflow-wrap: anywhere;
+}
+
+.app-shell .main-content .mtef-source-data-panel p strong {
+    color: #344967;
+    font-weight: 800;
+}
+
+.app-shell .main-content .mtef-source-data-panel div[style*="overflow-x"] {
+    display: block;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 12px 0 16px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    border: 1px solid #e3eaf3;
+    border-radius: 11px;
+    background: #fff;
+    scrollbar-width: thin;
+    scrollbar-color: #b9c6d9 #f2f5f9;
+}
+
+.app-shell .main-content .mtef-source-data-panel table {
+    width: 100% !important;
+    min-width: 950px;
+    margin: 0 !important;
+    border: 0 !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    background: #fff !important;
+    color: #40516b !important;
+    font-size: 11px !important;
+    line-height: 1.55 !important;
+}
+
+.app-shell .main-content .mtef-source-data-panel table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 12px 11px !important;
+    border: 0 !important;
+    border-bottom: 1px solid #dce5f0 !important;
+    background: #edf3fb !important;
+    color: #344967 !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.app-shell .main-content .mtef-source-data-panel table tbody td {
+    padding: 11px !important;
+    border: 0 !important;
+    border-bottom: 1px solid #edf1f6 !important;
+    background: #fff;
+    color: #465772 !important;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.app-shell .main-content .mtef-source-data-panel table tbody tr:nth-child(even) td {
+    background: #fafbfd;
+}
+
+.app-shell .main-content .mtef-source-data-panel table tbody tr:hover td {
+    background: #f1f5ff;
+}
+
+.app-shell .main-content .mtef-source-data-panel small {
+    color: #718096 !important;
+    font-size: 10px !important;
+    line-height: 1.6 !important;
+    overflow-wrap: anywhere;
+}
+
+.app-shell .main-content .mtef-source-data-panel details {
+    margin: 12px 0 !important;
+    padding: 14px 16px !important;
+    border: 1px solid #e3eaf3 !important;
+    border-radius: 11px !important;
+    background: #f8faff !important;
+}
+
+.app-shell .main-content .mtef-source-data-panel details[open] {
+    background: #fff !important;
+    box-shadow: 0 4px 15px rgba(31, 50, 84, .045);
+}
+
+.app-shell .main-content .mtef-source-data-panel summary {
+    color: #304563 !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    line-height: 1.55;
+    cursor: pointer;
+}
+
+.app-shell .main-content .mtef-source-data-panel summary::marker {
+    color: #3157c8;
+}
+
+.app-shell .main-content .mtef-source-data-panel ol {
+    display: grid;
+    gap: 9px;
+    margin: 13px 0 0 !important;
+    padding-left: 24px !important;
+}
+
+.app-shell .main-content .mtef-source-data-panel ol li {
+    margin: 0 !important;
+    padding: 11px 13px 11px 5px;
+    border-bottom: 1px solid #f0e7d9;
+    border-radius: 6px;
+    background: #fffaf2;
+    color: #76521f;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.app-shell .main-content .mtef-source-data-panel ol li::marker {
+    color: #b7791f;
+    font-weight: 800;
+}
+
+@media (max-width: 900px) {
+    .app-shell .main-content .mtef-source-data-panel {
+        padding: 17px !important;
+        border-radius: 13px !important;
+    }
+}
+
+@media (max-width: 560px) {
+    .app-shell .main-content .mtef-source-data-panel {
+        margin: 15px 0 18px !important;
+        padding: 14px !important;
+    }
+    .app-shell .main-content .mtef-source-data-panel table {
+        min-width: 780px;
+        font-size: 10px !important;
+    }
+    .app-shell .main-content form button,
+    .app-shell .main-content form input[type="submit"] {
+        max-width: 100%;
+        white-space: normal;
+    }
+}
+
+/* ZAMFARA_MTEF_SOURCE_LAYOUT_AND_DOCUMENT_STYLES_END */

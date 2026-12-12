@@ -1,0 +1,119 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Publication | Zamfara OPEN BUDGET AND MTEF{% endblock %}
+
+{% block content %}
+
+<div class="app-shell">
+
+    {% include 'core/_workspace_sidebar.html' %}
+
+    <main class="main-content">
+
+        <header class="page-header">
+            <div>
+                <h1>Create Publication</h1>
+                <p>
+                    Prepare an approved budget dataset for independent
+                    publication review.
+                </p>
+            </div>
+        </header>
+
+        {% if messages %}
+            <div class="publication-messages">
+                {% for message in messages %}
+                    <div class="publication-message message-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <section class="content-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Publication Information</h2>
+                    <p>
+                        Enter the publication title and select the fiscal year
+                        whose approved budget you intend to release.
+                    </p>
+                </div>
+            </div>
+
+            <form method="POST" class="filter-form publication-form">
+
+                {% csrf_token %}
+
+                <div class="filter-group">
+                    <label for="fiscal_year">Fiscal Year</label>
+
+                    <select name="fiscal_year" id="fiscal_year" required>
+                        <option value="">Select fiscal year</option>
+
+                        {% for year in fiscal_years %}
+                            <option value="{{ year.id }}"
+                                {% if request.POST.fiscal_year == year.id|stringformat:"s" %}selected{% endif %}>
+                                {{ year.year }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="filter-group publication-full-width">
+                    <label for="title">Publication Title</label>
+
+                    <input
+                        type="text"
+                        name="title"
+                        id="title"
+                        maxlength="255"
+                        value="{{ request.POST.title|default:'' }}"
+                        placeholder="e.g. Zamfara State FY 2026 Approved Budget"
+                        required
+                    >
+                </div>
+
+                <div class="filter-group publication-full-width">
+                    <label for="description">Description</label>
+
+                    <textarea
+                        name="description"
+                        id="description"
+                        rows="5"
+                        placeholder="Describe the dataset, its coverage, source and intended public use."
+                    >{{ request.POST.description|default:'' }}</textarea>
+                </div>
+
+                <div class="publication-full-width report-note">
+                    **Dataset integrity:** The system will automatically
+                    calculate the number of approved budget records, their
+                    combined amount and a SHA-256 fingerprint. These values
+                    will be captured when the draft is created and refreshed
+                    when it is submitted for approval.
+                </div>
+
+                <div class="filter-actions publication-full-width">
+
+                    <button type="submit" class="btn-primary">
+                        Create Draft
+                    </button>
+
+                    <a href="{% url 'publication_list' %}" class="btn-secondary">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}

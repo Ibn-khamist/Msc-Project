@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In | Zamfara OPEN BUDGET AND MTEF{% endblock %}
+
+{% block content %}
+<div class="login-page">
+
+    <div class="login-brand">
+        <div class="brand-icon">Z</div>
+        <h1>ZAMFARA STATE</h1>
+        <p>OPEN BUDGET & MTEF DATA WAREHOUSE</p>
+    </div>
+
+    <div class="login-card">
+        <div class="login-heading">
+            <span class="eyebrow">SECURE ACCESS</span>
+            <h2>Welcome back</h2>
+            <p>Sign in to access the fiscal information management system.</p>
+        </div>
+
+        {% if form.errors %}
+        <div class="alert">
+            Invalid username or password. Please try again.
+        </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label for="id_username">Username</label>
+            <input
+                type="text"
+                name="username"
+                id="id_username"
+                placeholder="Enter your username"
+                required
+                autofocus
+            >
+
+            <label for="id_password">Password</label>
+            <input
+                type="password"
+                name="password"
+                id="id_password"
+                placeholder="Enter your password"
+                required
+            >
+
+            <input type="hidden" name="next" value="{{ next }}">
+
+            <button type="submit" class="primary-button">
+                Sign In <span>→</span>
+            </button>
+        </form>
+
+        <div class="login-footer">
+            <span>Authorized personnel only</span>
+            <span>Local Government Environment</span>
+        </div>
+    </div>
+
+    <p class="login-public-link">
+        <a href="{% url 'public_publication_list' %}">View published public budgets</a>
+    </p>
+
+    <p class="copyright">
+        © 2026 Zamfara State Open Budget & MTEF Data Warehouse
+    </p>
+</div>
+{% endblock %}

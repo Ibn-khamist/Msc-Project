@@ -1,0 +1,233 @@
+
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Public Budget Datasets | Zamfara State{% endblock %}
+
+{% block content %}
+
+<div class="public-site">
+
+    <header class="public-header">
+        <a href="{% url 'public_publication_list' %}" class="public-brand">
+            <span class="public-brand-icon">Z</span>
+            <span>
+                <strong>ZAMFARA STATE</strong>
+                <small>PUBLIC BUDGET DATA PORTAL</small>
+            </span>
+        </a>
+
+        <span class="public-header-label">OPEN BUDGET DATA</span>
+            <!-- PUBLIC_MTEF_SOURCE_ARCHIVE_LINK -->
+            <a href="{% url 'mtef:public_source_archive' %}" class="public-link">Public MTEF & Source Documents</a>
+
+    </header>
+
+    <div class="public-portal-layout">
+        <aside class="public-sidebar">
+            <div class="public-sidebar-heading">BUDGET PORTAL</div>
+            <a href="{% url 'public_publication_list' %}" class="public-sidebar-link">&#9638; Approved Budgets</a>
+            <a href="{% url 'mtef:public_documents' %}" class="public-sidebar-link">&#9776; MTEF Documents</a>
+            {% if publication %}<a href="{% url 'public_publication_detail' publication.pk %}" class="public-sidebar-link active">&#128196; Current Dataset</a>{% endif %}
+            <div class="public-sidebar-note">Official fiscal information published for public access.</div>
+        </aside>
+        <main class="public-container">
+
+        <section class="public-hero">
+            <span class="public-eyebrow">FISCAL TRANSPARENCY</span>
+
+            <h1>Public Budget Datasets</h1>
+
+            <p>
+                Access officially published budget datasets for Zamfara State.
+                Datasets listed here have passed the government's
+                publication approval process.
+            </p>
+        </section>
+
+        <section class="public-content">
+
+            <div class="public-section-heading">
+                <div>
+                    <h2>Available Publications</h2>
+                    <p>
+                        Official datasets approved and released for public access.
+                    </p>
+                </div>
+
+                <span class="public-count">
+                    {{ publications|length }} publication{{ publications|length|pluralize }}
+                </span>
+            </div>
+
+            <div class="public-table-wrapper">
+
+                <table class="public-table">
+
+                    <thead>
+                        <tr>
+                            <th>Fiscal Year</th>
+                            <th>Publication</th>
+                            <th>Budget Records</th>
+                            <th>Combined Amount</th>
+                            <th>Published Date</th>
+                            <th>Access</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for publication in publications %}
+
+                            <tr>
+                                <td>{{ publication.fiscal_year.year }}</td>
+
+                                <td>
+                                    <strong>{{ publication.title }}</strong>
+                                    {% if publication.description %}
+                                        <small>
+                                            {{ publication.description|truncatechars:100 }}
+                                        </small>
+                                    {% endif %}
+                                </td>
+
+                                <td>{{ publication.record_count|intcomma }}</td>
+
+                                <td>
+                                    &#8358;{{ publication.total_amount|floatformat:2|intcomma }}
+                                </td>
+
+                                <td>
+                                    {{ publication.published_at|date:"d M Y" }}
+                                </td>
+
+                                <td>
+                                    <a
+                                        href="{% url 'public_publication_detail' publication.pk %}"
+                                        class="public-link"
+                                    >
+                                        View Dataset
+                                    </a>
+
+                                    <a
+                                        href="{% url 'public_publication_download' publication.pk %}"
+                                        class="public-download-link"
+                                    >
+                                        Download CSV
+                                    </a>
+                                    {% for document in publication.documents.all %}
+                                        {% if document.is_public %}<a href="{% url 'public_publication_document_download' publication.pk document.pk %}" class="public-download-link">{{ document.title|truncatechars:35 }}</a>{% endif %}
+                                    {% endfor %}
+                                </td>
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="6" class="public-empty">
+                                    <strong>No published budget datasets are currently available.</strong>
+                                    <p>
+                                        Budget datasets will appear here after
+                                        completing the formal publication
+                                        approval and release process.
+                                    </p>
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- PUBLIC_MTEF_AND_BUDGET_PDF_LIBRARY -->
+        <style>
+            .public-pdf-library{margin-top:24px}
+            .public-pdf-library .public-pdf-intro{color:#58677b;line-height:1.6;margin:0 0 18px}
+            .public-pdf-group{margin-top:18px}
+            .public-pdf-group h3{font-size:17px;color:#17395f;margin:0 0 10px}
+            .public-pdf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
+            .public-pdf-card{min-width:0;border:1px solid #dce6f1;border-radius:12px;background:#fff;padding:16px;box-shadow:0 3px 12px rgba(16,43,82,.05)}
+            .public-pdf-card h4{font-size:15px;line-height:1.4;color:#183451;margin:0 0 7px;overflow-wrap:anywhere}
+            .public-pdf-meta{font-size:12px;color:#66768a;line-height:1.55;margin:0 0 10px;overflow-wrap:anywhere}
+            .public-pdf-note{font-size:12px;color:#71581b;background:#fff9e9;border:1px solid #f0dfb4;border-radius:8px;padding:9px 10px;margin:10px 0 12px;line-height:1.5}
+            .public-pdf-badge{display:inline-block;font-size:10px;letter-spacing:.04em;font-weight:800;text-transform:uppercase;border-radius:999px;padding:4px 8px;background:#edf4fc;color:#19538a;margin-bottom:9px}
+            .public-pdf-actions{display:flex;flex-wrap:wrap;gap:8px}
+            .public-pdf-actions a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:8px;padding:8px 11px;font-size:12px;font-weight:700}
+            .public-pdf-view{background:#eaf2fb;color:#124a80}.public-pdf-download{background:#17395f;color:#fff}
+            .public-pdf-empty{padding:13px 15px;border:1px dashed #c8d4e2;border-radius:10px;color:#65758a;background:#f8fafd;font-size:13px;line-height:1.6}
+            .public-pdf-disclaimer{margin-top:16px;padding:12px 14px;background:#f3f6fa;border-radius:9px;color:#53657a;font-size:12px;line-height:1.6}
+            @media(max-width:600px){.public-pdf-actions{display:grid;grid-template-columns:1fr 1fr}.public-pdf-actions a{white-space:normal;text-align:center}}
+        </style>
+        <section class="public-content public-pdf-library" aria-labelledby="public-pdf-library-title">
+            <div class="public-section-heading">
+                <div>
+                    <h2 id="public-pdf-library-title">Public MTEF Documents and Official Budget PDFs</h2>
+                    <p>Access the official MTEF workbooks, supporting reports and annual budget PDF publications.</p>
+                </div>
+                <span class="public-count">{{ mtef_document_count }} MTEF document{{ mtef_document_count|pluralize }} · {{ budget_pdf_documents|length }} budget PDF{{ budget_pdf_documents|length|pluralize }}</span>
+            </div>
+            <p class="public-pdf-intro">MTEF source documents are made available for public reference. Each planning period's Draft or Approved status is shown separately; document access does not itself approve the framework or certify the financial schedules.</p>
+
+            <div class="public-pdf-group">
+                <h3>MTEF planning documents</h3>
+                {% if mtef_documents %}
+                    <div class="public-pdf-grid">
+                        {% for doc in mtef_documents %}
+                            <article class="public-pdf-card">
+                                <span class="public-pdf-badge">MTEF {{ doc.format_label }} · {{ doc.period }} · {{ doc.parent_status }}</span>
+                                <h4>{{ doc.title }}</h4>
+                                <p class="public-pdf-meta">{{ doc.document_type }} · {{ doc.filename }} · Framework status: {{ doc.parent_status }}</p>
+                                <p class="public-pdf-note">{{ doc.notice }}</p>
+                                <div class="public-pdf-actions">
+                                    {% if doc.file_extension == ".pdf" and doc.view_url %}<a class="public-pdf-view" href="{{ doc.view_url }}" target="_blank" rel="noopener noreferrer">View PDF</a>{% endif %}
+                                    <a class="public-pdf-download" href="{{ doc.download_url }}" {% if doc.file_extension != ".pdf" %}download{% endif %}>Download {{ doc.format_label }}</a>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="public-pdf-empty">No MTEF source files could be resolved in the media library. Confirm that the four registered EFU-FSP-BPS files exist under the project's media directory. The MTEF frameworks themselves remain visible in the Public MTEF Source Library.</div>
+                {% endif %}
+            </div>
+
+            <div class="public-pdf-group">
+                <h3>Annual approved and revised budget source PDFs</h3>
+                {% if budget_pdf_documents %}
+                    <div class="public-pdf-grid">
+                        {% for doc in budget_pdf_documents %}
+                            <article class="public-pdf-card">
+                                <span class="public-pdf-badge">Budget source PDF · FY{{ doc.period }}</span>
+                                <h4>{{ doc.title }}</h4>
+                                <p class="public-pdf-meta">{{ doc.document_type }} · {{ doc.filename }} · Publication status: {{ doc.parent_status }}</p>
+                                <p class="public-pdf-note">{{ doc.notice }}</p>
+                                <div class="public-pdf-actions">
+                                    <a class="public-pdf-view" href="{{ doc.url }}" target="_blank" rel="noopener noreferrer">View PDF</a>
+                                    <a class="public-pdf-download" href="{{ doc.download_url }}">Download PDF</a>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="public-pdf-empty">No public FY2025/FY2026 budget source PDFs were found. Check that the documents are registered and their document-level visibility is public.</div>
+                {% endif %}
+            </div>
+
+            <p class="public-pdf-disclaimer"><strong>Publication status:</strong> Source-document availability is separate from approval of an MTEF framework or formal publication of an annual budget dataset. Draft status and unresolved source discrepancies remain disclosed.</p>
+        </section>
+
+        <footer class="public-footer">
+            <span>Zamfara State Government</span>
+            <span>Public Budget Data Portal</span>
+        </footer>
+
+        </main>
+    </div>
+
+</div>
+
+{% endblock %}

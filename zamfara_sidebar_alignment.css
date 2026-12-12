@@ -1,0 +1,248 @@
+/* ================================================================
+   ZAMFARA SHARED WORKSPACE ALIGNMENT
+   Keeps every authenticated workspace page to the RIGHT of the
+   fixed sidebar and prevents wide content from extending underneath
+   it or beyond the viewport. Public/login pages are not affected.
+   ================================================================ */
+
+html,
+body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.app-shell {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 100vh;
+    overflow-x: clip;
+}
+
+.app-shell > .sidebar,
+.app-shell .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 255px;
+    max-width: 255px;
+    min-width: 255px;
+    box-sizing: border-box;
+    z-index: 1100;
+}
+
+/* Explicit width + offset: avoids a 100%-width main column being laid
+   underneath the fixed sidebar on pages with their own width rules. */
+.app-shell > .main-content,
+.app-shell .main-content {
+    position: relative;
+    display: block;
+    width: calc(100% - 255px) !important;
+    max-width: calc(100% - 255px) !important;
+    min-width: 0 !important;
+    margin-left: 255px !important;
+    margin-right: 0 !important;
+    padding-left: clamp(18px, 2.35vw, 36px);
+    padding-right: clamp(18px, 2.35vw, 36px);
+    box-sizing: border-box;
+    overflow-x: clip;
+}
+
+/* Grid/flex children must be allowed to shrink inside the content area. */
+.app-shell .main-content > *,
+.app-shell .main-content section,
+.app-shell .main-content article,
+.app-shell .main-content .panel,
+.app-shell .main-content .content-grid,
+.app-shell .main-content .stats-grid,
+.app-shell .main-content .welcome-section,
+.app-shell .main-content .page-header,
+.app-shell .main-content .page-header-actions,
+.app-shell .main-content .mtef-source-data-suite,
+.app-shell .main-content .mtef-source-data-panel,
+.app-shell .main-content .mtef-official-review,
+.app-shell .main-content .workspace-card,
+.app-shell .main-content .workspace-table-wrap,
+.app-shell .main-content .table-wrap,
+.app-shell .main-content .table-responsive,
+.app-shell .main-content .table-container,
+.app-shell .main-content .chart-container {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.app-shell .main-content .content-grid,
+.app-shell .main-content .stats-grid {
+    width: 100%;
+}
+
+/* Prevent long source labels, uploaded filenames, URLs and form values
+   from increasing the width of an entire page. */
+.app-shell .main-content h1,
+.app-shell .main-content h2,
+.app-shell .main-content h3,
+.app-shell .main-content h4,
+.app-shell .main-content p,
+.app-shell .main-content small,
+.app-shell .main-content label,
+.app-shell .main-content td,
+.app-shell .main-content th,
+.app-shell .main-content a,
+.app-shell .main-content strong,
+.app-shell .main-content code,
+.app-shell .main-content pre {
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+.app-shell .main-content img,
+.app-shell .main-content svg,
+.app-shell .main-content canvas,
+.app-shell .main-content video,
+.app-shell .main-content iframe {
+    max-width: 100%;
+}
+
+/* Tables stay within the page; existing responsive wrappers provide the
+   horizontal scrolling needed for wide official financial schedules. */
+.app-shell .main-content .table-wrap,
+.app-shell .main-content .table-responsive,
+.app-shell .main-content .table-container,
+.app-shell .main-content [style*="overflow-x"] {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+.app-shell .main-content table {
+    max-width: 100%;
+}
+
+/* Orphaned source-data suites from older template revisions are still
+   aligned correctly if they are direct children of app-shell. */
+.app-shell > .mtef-source-data-suite {
+    width: calc(100% - 255px) !important;
+    max-width: calc(100% - 255px) !important;
+    min-width: 0 !important;
+    margin: 24px 0 42px 255px !important;
+    padding: 0 clamp(18px, 2.35vw, 36px);
+    box-sizing: border-box;
+}
+
+/* Normalize button/form rows so their controls don't push into the nav. */
+.app-shell .main-content form,
+.app-shell .main-content fieldset,
+.app-shell .main-content input,
+.app-shell .main-content select,
+.app-shell .main-content textarea {
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.app-shell .main-content .page-header-actions,
+.app-shell .main-content .form-actions,
+.app-shell .main-content .button-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+@media (max-width: 1100px) and (min-width: 851px) {
+    .app-shell .main-content {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+}
+
+@media (max-width: 850px) {
+    .app-shell .sidebar {
+        width: min(280px, 86vw);
+        max-width: min(280px, 86vw);
+        min-width: 0;
+        transform: translateX(-105%);
+        transition: transform .25s ease;
+        z-index: 1200;
+    }
+
+    .app-shell .sidebar.sidebar-open {
+        transform: translateX(0);
+    }
+
+    .app-shell > .main-content,
+    .app-shell .main-content {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding: 0 18px 30px !important;
+    }
+
+    .app-shell > .mtef-source-data-suite {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 20px 0 32px !important;
+        padding: 0 18px;
+    }
+
+    .app-shell .main-content .content-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .app-shell > .main-content,
+    .app-shell .main-content {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+    }
+
+    .app-shell .main-content .stats-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .app-shell .main-content .topbar {
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .app-shell .main-content .topbar h1,
+    .app-shell .main-content .topbar h2 {
+        min-width: 0;
+        font-size: 17px;
+    }
+
+    .app-shell .main-content .welcome-section {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .app-shell .main-content .page-header-actions,
+    .app-shell .main-content .form-actions,
+    .app-shell .main-content .button-row {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .app-shell .main-content .page-header-actions > *,
+    .app-shell .main-content .form-actions > *,
+    .app-shell .main-content .button-row > * {
+        max-width: 100%;
+    }
+
+    .app-shell > .mtef-source-data-suite {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+}
+
+/* ZAMFARA_SHARED_WORKSPACE_ALIGNMENT_END */

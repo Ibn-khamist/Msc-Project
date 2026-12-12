@@ -1,0 +1,18 @@
+# Normalize text files to Linux-style line endings
+* text=auto eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.pptx binary
+*.docx binary
+*.xlsx binary
+*.xls binary
+*.zip binary
+*.sqlite3 binary
+*.db binary

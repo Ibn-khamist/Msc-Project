@@ -1,0 +1,33 @@
+
+{% extends "base.html" %}
+
+{% block title %}Add Fiscal Year{% endblock %}
+
+{% block content %}
+
+<div class="container" style="max-width: 650px; margin: 40px auto;">
+
+    <h2>Add New Fiscal Year</h2>
+
+    <p>
+        Register a new fiscal year for the
+        Zamfara Open Budget and MTEF Data Warehouse.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">
+            Save Fiscal Year
+        </button>
+
+        <a href="{% url 'fiscal_year_list' %}">
+            Cancel
+        </a>
+    </form>
+
+</div>
+
+{% endblock %}

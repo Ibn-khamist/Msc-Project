@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}{{ page_title }} | Zamfara OPEN BUDGET AND MTEF{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+    {% include 'core/_workspace_sidebar.html' %}
+    <main class="main-content">
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation">&#9776;</button>
+            <div><h2>{{ page_title }}</h2><p>Fiscal data management workspace</p></div>
+            <div class="topbar-right"><span class="status-dot"></span><span>Connected to local database</span></div>
+        </header>
+
+        <section class="page-header">
+            <div>
+                <span class="eyebrow">ZAMFARA STATE OPEN BUDGET AND MTEF DATA WAREHOUSE</span>
+                <h1>{{ page_title }}</h1>
+                <p>{{ page_description }}</p>
+            </div>
+            <div class="page-header-actions">
+                {% if action_url %}<a class="btn-primary" href="{{ action_url }}">{{ action_label|default:'Create new' }}</a>{% endif %}
+                {% if back_url %}<a class="btn-secondary" href="{{ back_url }}">{{ back_label|default:'Back' }}</a>{% endif %}
+            </div>
+        </section>
+
+        {% if notice %}<div class="workspace-notice">{{ notice }}</div>{% endif %}
+
+        {% if batch %}
+        <section class="content-section batch-actions-panel">
+            <div class="section-heading"><div><h2>Batch review and approval</h2><p>Financial records remain outside the dashboard until the required approval and import steps are completed.</p></div><strong>{{ batch.get_status_display }}</strong></div>
+            {% if batch.status == "VALIDATED" and can_approve_batch %}
+                <form method="post" action="{% url 'approve_budget_batch' batch.pk %}" onsubmit="return confirm('Approve this validated budget batch?');">{% csrf_token %}<button class="btn-primary" type="submit">Approve budget batch</button></form>
+            {% elif batch.status == "APPROVED" and can_import_batch %}
+                <form method="post" action="{% url 'import_approved_budget_batch' batch.pk %}" onsubmit="return confirm('Import this approved budget into the financial database?');">{% csrf_token %}<button class="btn-primary" type="submit">Import approved budget</button></form>
+            {% elif batch.status == "IMPORTED" %}
+                <p class="workspace-success-note">This batch has been imported. Its records are available to the dashboard, reports and analytics.</p>
+            {% else %}
+                <p>Current batch status does not permit the next workflow action. Review the validation table and contact an authorised approver if necessary.</p>
+            {% endif %}
+            {% if batch.file %}<p class="batch-source-link">Original uploaded workbook: <a href="{% url 'download_import_source' batch.pk %}">{{ batch.file.name|cut:"imports/" }}</a></p>{% endif %}
+        </section>
+        {% endif %}
+
+        {% if metrics %}
+        <div class="stats-grid workspace-stats-grid">
+            {% for metric in metrics %}
+            <article class="stat-card workspace-stat-card">
+                <span class="workspace-stat-label">{{ metric.label }}</span>
+                <strong>{{ metric.value }}</strong>
+            </article>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <section class="content-section">
+            <div class="section-heading">
+                <div><h2>Search and filter</h2><p>Refine the records displayed below.</p></div>
+                <span class="live-label">{{ total_count|intcomma }} matching records</span>
+            </div>
+            <form method="get" class="filter-form workspace-filter-form">
+                <div class="filter-group">
+                    <label for="workspace-search">Search</label>
+                    <input id="workspace-search" type="search" name="q" value="{{ search_query }}" placeholder="Enter a name, code or keyword">
+                </div>
+                {% for filter in filter_options %}
+                <div class="filter-group">
+                    <label for="filter-{{ filter.name }}">{{ filter.label }}</label>
+                    <select id="filter-{{ filter.name }}" name="{{ filter.name }}">
+                        {% for option in filter.options %}
+                        <option value="{{ option.value }}"{% if option.value == filter.selected %} selected{% endif %}>{{ option.label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endfor %}
+                <div class="filter-actions">
+                    <button class="btn-primary" type="submit">Apply filters</button>
+                    <a class="btn-secondary" href="{{ request.path }}">Clear</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="content-section">
+            <div class="section-heading">
+                <div><h2>Records</h2><p>Showing {{ page_obj.start_index|default:0|intcomma }}–{{ page_obj.end_index|default:0|intcomma }} of {{ total_count|intcomma }} matching records.</p></div>
+            </div>
+            {% if rows %}
+            <div class="table-responsive">
+                <table class="budget-table workspace-table">
+                    <thead><tr>{% for column in columns %}<th>{{ column }}</th>{% endfor %}</tr></thead>
+                    <tbody>
+                    {% for row in rows %}
+                        <tr>
+                        {% for cell in row.cells %}
+                            <td>{% if forloop.first and row.url %}<a class="workspace-row-link" href="{{ row.url }}">{{ cell }}</a>{% else %}{{ cell }}{% endif %}</td>
+                        {% endfor %}
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state"><span>⌕</span><p>No records match the current filters.</p></div>
+            {% endif %}
+
+            {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="pagination" aria-label="Workspace pagination">
+                <div>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</div>
+                <div class="pagination-actions">
+                    {% if page_obj.has_previous %}<a href="?{% if page_query %}{{ page_query }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+                    {% if page_obj.has_next %}<a href="?{% if page_query %}{{ page_query }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+                </div>
+            </nav>
+            {% endif %}
+        </section>
+        <footer class="footer"><span>Zamfara State Open Budget & MTEF Data Warehouse</span><span>Internal workspace</span></footer>
+    </main>
+</div>
+<script>
+(function () {
+    const toggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    if (toggle && sidebar) {
+        toggle.addEventListener('click', function (event) {
+            event.stopPropagation(); sidebar.classList.toggle('sidebar-open');
+        });
+        document.addEventListener('click', function (event) {
+            if (window.innerWidth <= 850 && !sidebar.contains(event.target) && !toggle.contains(event.target)) sidebar.classList.remove('sidebar-open');
+        });
+    }
+})();
+</script>
+{% endblock %}
