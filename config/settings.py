@@ -151,6 +151,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.humanize",
+    "storages",
 
     # MTEF applications
     "accounts.apps.AccountsConfig",
@@ -289,14 +290,51 @@ STATICFILES_DIRS = [
 # Destination for collectstatic during deployment.
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+SUPABASE_S3_REQUIRED_ENV = (
+    "SUPABASE_S3_ACCESS_KEY_ID",
+    "SUPABASE_S3_SECRET_ACCESS_KEY",
+    "SUPABASE_S3_ENDPOINT_URL",
+    "SUPABASE_S3_REGION_NAME",
+)
+
+SUPABASE_S3_CONFIGURED = all(
+    os.environ.get(name)
+    for name in SUPABASE_S3_REQUIRED_ENV
+)
+
+if not DEBUG and not SUPABASE_S3_CONFIGURED:
+    raise ImproperlyConfigured(
+        "Supabase S3 storage must be configured when DEBUG=False."
+    )
+
 STORAGES = {
     "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "BACKEND": (
+    "storages.backends.s3.S3Storage"
+    if SUPABASE_S3_CONFIGURED
+    else "django.core.files.storage.FileSystemStorage"
+),
     },
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
+
+if STORAGES["default"]["BACKEND"] == "storages.backends.s3.S3Storage":
+    AWS_ACCESS_KEY_ID = os.environ["SUPABASE_S3_ACCESS_KEY_ID"]
+    AWS_SECRET_ACCESS_KEY = os.environ["SUPABASE_S3_SECRET_ACCESS_KEY"]
+    AWS_STORAGE_BUCKET_NAME = "mtef-media"
+    AWS_S3_ENDPOINT_URL = os.environ["SUPABASE_S3_ENDPOINT_URL"]
+    AWS_S3_REGION_NAME = os.environ["SUPABASE_S3_REGION_NAME"]
+    AWS_S3_ADDRESSING_STYLE = "path"
+    AWS_S3_SIGNATURE_VERSION = "s3v4"
+    AWS_DEFAULT_ACL = None
+    AWS_QUERYSTRING_AUTH = True
+    AWS_QUERYSTRING_EXPIRE = 3600
+    AWS_S3_FILE_OVERWRITE = False
+    AWS_S3_OBJECT_PARAMETERS = {
+        "CacheControl": "max-age=3600"
+    }
 
 # --------------------------------------------------
 # MEDIA FILES

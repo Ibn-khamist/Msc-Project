@@ -42,47 +42,122 @@ def _display_status(framework) -> str:
     return str(getattr(framework, "status", "Draft"))
 
 
-def _locate_media_file(source_name: str) -> str | None:
-    """Resolve a source filename to a path relative to MEDIA_ROOT safely."""
+def _locate_media_file(source_name: str, framework=None) -> str | None:
+    """
+    Resolve an official source filename using Django's configured storage.
+
+    First checks the supplied storage path, then checks MTEFDocument
+    records associated with the framework, and finally uses the local
+    MEDIA_ROOT fallback for local development.
+    """
     if not source_name:
         return None
 
-    # First accept a directly stored MEDIA_ROOT-relative path, but never an absolute path.
-    raw = str(source_name).replace("\\", "/").lstrip("/")
-    if ".." not in PurePosixPath(raw).parts:
-        try:
-            if default_storage.exists(raw):
-                return raw
-        except Exception:
-            pass
+    raw_value = str(source_name).replace("\\", "/")
+    raw_path = PurePosixPath(raw_value)
 
-    wanted = _normalise_name(PurePosixPath(raw).name)
+    # Reject unsafe paths.
+    if raw_path.is_absolute() or ".." in raw_path.parts:
+        return None
+
+    raw = raw_path.as_posix()
+
+    # First, check whether the supplied path already exists in storage.
+    try:
+        if default_storage.exists(raw):
+            return raw
+    except Exception:
+        pass
+
+    wanted_filename = PurePosixPath(raw).name
+    wanted = _normalise_name(wanted_filename)
+
     if not wanted:
         return None
 
+    # Resolve filename-only references through documents linked
+    # to this particular MTEF framework.
+    if framework is not None:
+        MTEFDocument = apps.get_model("mtef", "MTEFDocument")
+
+        linked_documents = (
+            MTEFDocument.objects
+            .filter(framework_id=framework.pk)
+            .exclude(file="")
+            .only("file")
+        )
+
+        linked_matches = []
+
+        for document in linked_documents:
+            stored_file = document.file
+            stored_name = stored_file.name
+
+            if not stored_name:
+                continue
+
+            stored_filename = PurePosixPath(stored_name).name
+
+            if _normalise_name(stored_filename) != wanted:
+                continue
+
+            if stored_file.storage.exists(stored_name):
+                linked_matches.append(stored_name)
+
+        linked_matches = list(dict.fromkeys(linked_matches))
+
+        if len(linked_matches) == 1:
+            return linked_matches[0]
+
+        if len(linked_matches) > 1:
+            exact_matches = [
+                item for item in linked_matches
+                if PurePosixPath(item).name.casefold()
+                == wanted_filename.casefold()
+            ]
+
+            if len(exact_matches) == 1:
+                return exact_matches[0]
+
+            # Do not select an ambiguous document.
+            return None
+
+    # Fallback for local development using MEDIA_ROOT.
     media_root = Path(settings.MEDIA_ROOT)
+
     if not media_root.exists():
         return None
 
     matches: list[str] = []
+
     try:
         for candidate in media_root.rglob("*"):
             if not candidate.is_file():
                 continue
+
             if candidate.suffix.lower() not in ALLOWED_SUFFIXES:
                 continue
+
             if _normalise_name(candidate.name) == wanted:
-                matches.append(candidate.relative_to(media_root).as_posix())
+                matches.append(
+                    candidate.relative_to(media_root).as_posix()
+                )
+
     except (OSError, PermissionError):
         return None
 
     if not matches:
         return None
 
-    # Prefer the expected date-based upload directory where duplicate basenames exist.
-    matches.sort(key=lambda item: (0 if item.startswith("2026/11/") else 1, len(item), item.casefold()))
-    return matches[0]
+    matches.sort(
+        key=lambda item: (
+            0 if item.startswith("2026/11/") else 1,
+            len(item),
+            item.casefold(),
+        )
+    )
 
+    return matches[0]
 
 def _file_item(framework, source_key: str, source_name: str, relative_path: str) -> dict:
     filename = PurePosixPath(relative_path).name
@@ -177,7 +252,10 @@ def get_public_mtef_documents() -> list[dict]:
             continue
         for source_key, title in SOURCE_KEYS.items():
             source_name = source.get(source_key)
-            relative_path = _locate_media_file(source_name) if source_name else None
+            relative_path = (
+    _locate_media_file(source_name, framework=framework)
+    if source_name else None
+)
             if not relative_path:
                 continue
             item = _file_item(framework, source_key, source_name, relative_path)
@@ -268,7 +346,10 @@ def download_public_mtef_source(request, framework_id: int, source_key: str):
     if not isinstance(source, dict):
         raise Http404("The official source manifest is unavailable.")
     source_name = source.get(source_key)
-    relative_path = _locate_media_file(source_name) if source_name else None
+    relative_path = (
+    _locate_media_file(source_name, framework=framework)
+    if source_name else None
+)
     if not relative_path:
         raise Http404("The registered source file could not be found in the media library.")
     try:
