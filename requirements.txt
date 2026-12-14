@@ -8,3 +8,7 @@ pillow==13.0.0
 python-dateutil==4.0.0
 sqlparse==0.6.1
 tzdata==2026.6
+dj-database-url==3.1.1
+psycopg[binary]==3.3.10
+gunicorn==27.0.1
+whitenoise[brotli]==6.12.0

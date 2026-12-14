@@ -92,6 +92,27 @@ CSRF_TRUSTED_ORIGINS = [
     if origin.strip()
 ]
 
+# --------------------------------------------------
+# RENDER HOST AND PROXY CONFIGURATION
+# --------------------------------------------------
+
+RENDER_EXTERNAL_HOSTNAME = os.environ.get(
+    "RENDER_EXTERNAL_HOSTNAME"
+)
+
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+    CSRF_TRUSTED_ORIGINS.append(
+        f"https://{RENDER_EXTERNAL_HOSTNAME}"
+    )
+
+# Render terminates HTTPS at its load balancer.
+if os.environ.get("RENDER"):
+    SECURE_PROXY_SSL_HEADER = (
+        "HTTP_X_FORWARDED_PROTO",
+        "https",
+    )
 
 # Production security settings.
 if not DEBUG:
@@ -146,9 +167,9 @@ INSTALLED_APPS = [
 # --------------------------------------------------
 # MIDDLEWARE
 # --------------------------------------------------
-
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -156,7 +177,6 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
-
 
 # --------------------------------------------------
 # URL CONFIGURATION
@@ -196,14 +216,32 @@ TEMPLATES = [
 # SQLite remains in use for the current local development setup.
 # We will configure the production database when the hosting
 # environment is selected.
+# --------------------------------------------------
+# DATABASE
+# --------------------------------------------------
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+DATABASE_URL = os.environ.get("DATABASE_URL")
+
+if DATABASE_URL:
+    import dj_database_url
+
+    DATABASES = {
+        "default": dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=0,
+        )
     }
-}
 
+    # Required for Neon's pooled PostgreSQL connection.
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+else:
+    # Keep SQLite for local development.
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 # --------------------------------------------------
 # PASSWORD VALIDATION
@@ -251,6 +289,14 @@ STATICFILES_DIRS = [
 # Destination for collectstatic during deployment.
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 # --------------------------------------------------
 # MEDIA FILES
@@ -258,8 +304,12 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 MEDIA_URL = "/media/"
 
-MEDIA_ROOT = BASE_DIR / "media"
-
+MEDIA_ROOT = Path(
+    os.environ.get(
+        "MEDIA_ROOT",
+        str(BASE_DIR / "media")
+    )
+)
 
 # --------------------------------------------------
 # EMAIL
